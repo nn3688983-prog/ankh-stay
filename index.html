@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>ANKH STAY</title>
+<meta name="claude:search" content="ANKH STAY هو نموذج تجريبي لتطبيق حجز فنادق في مصر. خريطة مصر ثلاثية الأبعاد بنيلها المضيء وفنادقها، حجز نص يوم، قفل الغرفة 10 دقائق، سعر شامل، كود QR للدخول، خريطة داخلية للفندق، مساعد ذكي، مواعيد، ترجمة بالكاميرا، مرشد، SOS، نقاط وذكريات النزلاء. Egypt hotel booking prototype with a 3D map, indoor hotel plan, half-day stays and AI assistant.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap">
+<style>
+/* Layout concept: black-marble hospitality. Obsidian ground, brushed gold hairlines, serif display type, generous air. A tilted 3D Egypt map opens the app; editorial hotel cards with gold line-art skylines follow; a floating glass tab pill sits at the bottom. */
+:root{
+  --bg:#0a0b0f; --surface:#12141b; --surface2:#1a1d27; --fg:#efe8d8; --muted:#9b9788;
+  --gold:#c9a45c; --gold2:#e6c883; --on-gold:#17110a; --turq:#5fb3a6; --danger:#c2574c; --good:#5fae83;
+  --line:rgba(201,164,92,.22); --line2:rgba(239,232,216,.09);
+  --stage1:#1b1e2d; --stage2:#07080c;
+  --f-ui:'IBM Plex Sans Arabic','Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  --f-display:'Cormorant Garamond','Amiri',Georgia,serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#eceef2; --surface:#ffffff; --surface2:#f3f4f7; --fg:#15161c; --muted:#666a78;
+  --gold:#8c6a2b; --gold2:#a9822f; --on-gold:#ffffff; --turq:#2f7f74; --danger:#b23b30; --good:#2e7d52;
+  --line:rgba(140,106,43,.3); --line2:rgba(21,22,28,.1); color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#eceef2; --surface:#ffffff; --surface2:#f3f4f7; --fg:#15161c; --muted:#666a78;
+  --gold:#8c6a2b; --gold2:#a9822f; --on-gold:#ffffff; --turq:#2f7f74; --danger:#b23b30; --good:#2e7d52;
+  --line:rgba(140,106,43,.3); --line2:rgba(21,22,28,.1); color-scheme:light}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:15px;line-height:1.7;
+  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-block:0 128px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
+.app{max-width:780px;margin:0 auto}
+.eyebrow{font-size:11px;color:var(--gold);font-weight:500}
+html[lang=en] .eyebrow{letter-spacing:.28em;text-transform:uppercase}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-block:12px;border-bottom:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px)}
+.top .side{display:flex;gap:8px}.top .side.end{justify-content:flex-end}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:600;font-size:19px;letter-spacing:.36em;color:var(--gold2);direction:ltr;white-space:nowrap}
+.logo svg{width:22px;height:22px;stroke-width:1.3}
+.ibtn{position:relative;min-width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;padding:0 8px;font-weight:500;font-size:12px;color:var(--gold2)}
+.ibtn svg{width:18px;height:18px}
+.badge{position:absolute;top:-4px;inset-inline-start:-4px;background:var(--danger);color:#fff;border-radius:999px;font-size:10px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px}
+section.tab{padding-block:26px;display:flex;flex-direction:column;gap:22px}
+.h-sub{color:var(--muted);font-size:13.5px;margin-top:6px;max-width:52ch}
+.hd{font-size:38px;line-height:1.1;font-weight:600;color:var(--fg)}
+.hd::after{content:"";display:block;width:56px;height:1px;background:var(--gold);margin-top:14px}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,var(--stage1),var(--stage2));border:1px solid var(--line);touch-action:none;box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.stage canvas{width:100%;height:100%;display:block;cursor:grab}
+.stage.map{height:clamp(460px,70vh,680px)}
+.stage .hint{position:absolute;bottom:10px;inset-inline:0;text-align:center;font-size:11.5px;color:#b8b4a6;pointer-events:none}
+.live{position:absolute;top:12px;inset-inline-start:12px;background:rgba(10,11,15,.72);backdrop-filter:blur(10px);color:#efe8d8;border:1px solid rgba(201,164,92,.35);border-radius:999px;padding:6px 14px;font-size:11.5px;max-width:70%;display:flex;gap:8px;align-items:center}
+.live i{width:7px;height:7px;border-radius:50%;background:#5fb3a6;box-shadow:0 0 0 0 rgba(95,179,166,.7);animation:pl 1.8s infinite;flex-shrink:0}
+@keyframes pl{70%{box-shadow:0 0 0 8px rgba(95,179,166,0)}100%{box-shadow:0 0 0 0 rgba(95,179,166,0)}}
+.zoom{position:absolute;top:12px;inset-inline-end:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(201,164,92,.35);background:rgba(10,11,15,.72);backdrop-filter:blur(10px);color:#e6c883;font-size:17px;padding:0}
+.lbl{position:absolute;top:0;left:0;transform:translate(-50%,-100%);background:rgba(10,11,15,.78);backdrop-filter:blur(8px);color:#efe8d8;border:1px solid rgba(201,164,92,.5);border-radius:999px;padding:2px 11px;font-size:11px;white-space:nowrap;cursor:pointer}
+.lbl.c{border-color:rgba(239,232,216,.3)}
+.mcard{position:absolute;inset-inline:12px;bottom:30px;background:rgba(10,11,15,.88);backdrop-filter:blur(14px);border:1px solid rgba(201,164,92,.45);border-radius:14px;padding:14px 16px;color:#efe8d8;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.mcard h3{font-size:22px}
+.mcard .n{font-size:12px;color:#b8b4a6}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card .row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.card h3{font-size:22px}
+.dist{color:var(--gold2);font-weight:500;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11.5px;border:1px solid var(--line2);border-radius:999px;padding:1px 11px;color:var(--muted)}
+.tag.on{border-color:var(--turq);color:var(--turq)}
+.price{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.price b{font-family:var(--f-display);font-size:26px;color:var(--gold2);font-weight:600}
+.price span{color:var(--muted);font-size:12.5px}
+.btn{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--on-gold);border:0;border-radius:4px;padding:11px 22px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.red{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:6px 14px;font-size:13px}
+.sec-t{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sec-t h2{font-size:27px;display:flex;align-items:center;gap:12px}
+.sec-t h2::before{content:"";width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+.pairs{display:grid}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-bottom:1px solid var(--line2);padding:16px 0;font-size:14px}
+.pair .bad{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--danger) 70%,transparent)}
+.pair .good{color:var(--gold2);font-weight:500}
+.pair small{display:block;font-size:10.5px;color:var(--muted);text-decoration:none;margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:6px 15px;font-size:13px;color:var(--muted)}
+.fchip[aria-pressed="true"]{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold2);border-color:var(--gold)}
+.note{font-size:12.5px;color:var(--muted)}
+.warn{color:var(--gold2)}
+nav.tabs{position:fixed;bottom:0;inset-inline:0;z-index:45;display:flex;justify-content:center;padding:0 14px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}
+nav.tabs .in{pointer-events:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:100%;max-width:520px;background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 14px 44px rgba(0,0,0,.5)}
+nav.tabs button{background:none;border:0;border-radius:999px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;color:var(--muted)}
+nav.tabs button svg{width:21px;height:21px}
+nav.tabs button[aria-selected="true"]{color:var(--gold2);background:color-mix(in srgb,var(--gold) 15%,transparent)}
+.fab{position:fixed;inset-inline-start:max(16px,env(safe-area-inset-left,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:44;width:50px;height:50px;border-radius:50%;border:1px solid var(--gold);background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(12px);color:var(--gold2);box-shadow:0 10px 30px rgba(0,0,0,.5);display:grid;place-items:center;padding:0}
+.fab svg{width:24px;height:24px}
+.sheet{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;padding-block:env(safe-area-inset-top,0px) 48px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.sheet.small{background:rgba(4,5,8,.78);display:grid;place-items:end center;padding:0;z-index:80}
+.sheet.small .panel{background:var(--surface);border-top:1px solid var(--line);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+.sh-in{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding-block:12px}
+.sh-head{display:flex;align-items:center;gap:12px}
+.sh-head h2{font-size:30px;flex:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg button{border:0;background:none;border-radius:7px;padding:11px;font-weight:500}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--on-gold)}
+.seg small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:12.5px;color:var(--muted)}
+input[type=date],input[type=text],input[type=number],select,textarea{font:inherit;background:var(--surface2);color:var(--fg);border:1px solid var(--line2);border-radius:8px;padding:10px 14px;width:100%}
+.times{display:flex;flex-wrap:wrap;gap:8px}
+.times button{border:1px solid var(--line2);background:transparent;border-radius:8px;padding:7px 14px;direction:ltr;color:var(--muted)}
+.times button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.floor{display:flex;align-items:center;gap:10px}
+.floor .fn{width:52px;font-size:11px;color:var(--muted);flex-shrink:0}
+.rooms{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:6px;flex:1;min-width:0}
+.room{position:relative;border:1px solid color-mix(in srgb,var(--turq) 55%,transparent);background:color-mix(in srgb,var(--turq) 10%,var(--surface));border-radius:8px;padding:7px 2px;text-align:center;font-weight:600;font-size:14px;min-width:0;line-height:1.2}
+.room small{display:block;font-weight:400;font-size:10px;color:var(--muted)}
+.room.booked{opacity:.3;border-style:dashed;border-color:var(--muted);background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(150,150,150,.22) 6px 8px);cursor:not-allowed}
+.room.booked::after{content:attr(data-bk);position:absolute;top:-7px;inset-inline-end:-4px;background:var(--danger);color:#fff;font-size:9px;font-weight:600;border-radius:6px;padding:0 5px}
+.room.sel{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--on-gold);border-color:var(--gold2)}
+.room.sel small{color:var(--on-gold)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px;border:1px solid var(--turq);background:color-mix(in srgb,var(--turq) 22%,transparent)}
+.legend i.b{opacity:.4;border:1px dashed var(--muted);background:none}.legend i.s{background:var(--gold);border-color:var(--gold)}
+.sum{position:sticky;bottom:0;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:12px;justify-content:space-between;z-index:2}
+.sum b{font-family:var(--f-display);color:var(--gold2);font-size:26px}
+.ok{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:14px}
+.ok .code{font-family:var(--f-display);letter-spacing:.2em;font-size:26px;color:var(--gold2);direction:ltr}
+.qrbox{background:#fff;padding:12px;border-radius:10px;display:inline-block;line-height:0;box-shadow:0 0 0 1px var(--gold)}
+.nt{display:flex;gap:12px;border-bottom:1px solid var(--line2);padding-block:12px}
+.nt .dot{width:8px;height:8px;border-radius:50%;background:var(--gold2);margin-top:9px;flex-shrink:0}
+.nt.read .dot{background:var(--line2)}
+.nt h4{margin:0;font-size:14px;font-weight:600}.nt p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.nt time{font-size:11px;color:var(--muted)}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:220px;max-height:46vh;overflow:auto;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:14px}
+.msg{max-width:88%;padding:9px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{align-self:flex-start;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--on-gold)}
+.msg.b{align-self:flex-end;background:var(--surface2)}
+.cform{display:flex;gap:8px}
+.place{flex-direction:row;display:flex;gap:14px;align-items:center}
+.place .ic{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex-shrink:0;font-size:11px;color:var(--gold2);font-weight:500;text-align:center;line-height:1.1}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.ph{background:var(--surface);border:1px solid var(--line2);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0;margin:0}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.ph .cap{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.ph.top{border-color:var(--gold)}
+.ribbon{font-size:11px;color:var(--on-gold);background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:3px;padding:0 10px;align-self:flex-start;font-weight:600}
+.vf{font-size:11px;color:var(--good);font-weight:500}
+.like{border:1px solid var(--line2);background:none;border-radius:999px;padding:3px 14px;align-self:flex-start;color:var(--muted)}
+.like[aria-pressed="true"]{border-color:var(--danger);color:var(--danger)}
+.gate{position:fixed;inset:0;z-index:100;background:radial-gradient(90% 60% at 50% 0%,#202335,#07080c 72%),#07080c;color:#efe8d8;display:grid;place-items:center;padding:28px;overflow:auto}
+.gate .box{max-width:400px;width:100%;display:flex;flex-direction:column;gap:18px;text-align:center;align-items:center}
+.gate .logo{flex-direction:column;gap:18px;font-size:28px;color:#e6c883}
+.gate .logo svg{width:68px;height:68px;stroke-width:.9;filter:drop-shadow(0 0 18px rgba(201,164,92,.55))}
+.gate h2{font-size:34px}
+.gate select{background:#14161d;color:#efe8d8;border-color:rgba(201,164,92,.35)}
+.gate .btn{width:100%;padding:14px}
+.gate .note{color:#a9a597}
+.gate .eyebrow{color:#c9a45c}
+.gate .lang{display:flex;gap:26px;justify-content:center}
+.gate .lang button{border:0;border-bottom:1px solid transparent;background:transparent;padding:4px 2px;color:#a9a597;font-weight:500;font-size:15px}
+.gate .lang button[aria-pressed="true"]{color:#e6c883;border-bottom-color:#c9a45c}
+.spin{width:22px;height:22px;border:2px solid rgba(255,255,255,.2);border-top-color:#e6c883;border-radius:50%;animation:sp 1s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;inset-inline:0;top:calc(66px + env(safe-area-inset-top,0px));z-index:120;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
+.toast div{background:rgba(18,20,27,.94);backdrop-filter:blur(12px);color:#efe8d8;border:1px solid var(--gold);padding:11px 20px;border-radius:999px;font-weight:500;box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:520px;font-size:13.5px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:11.5px;text-align:center;color:var(--muted)}
+.steps div{border-top:2px solid var(--line2);padding-top:6px}
+.steps .on{border-color:var(--gold);color:var(--gold2);font-weight:600}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:16px;text-align:start;display:flex;flex-direction:column;gap:5px;min-width:0}
+.tile b{font-size:14px;font-weight:600}.tile span{font-size:12px;color:var(--muted)}
+.tile .g{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold2);margin-bottom:6px}
+.tile .g svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tile.sos{border-color:color-mix(in srgb,var(--danger) 60%,transparent)}.tile.sos .g{background:var(--danger);color:#fff;border-color:var(--danger)}
+.plan{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.plan .pw{fill:none;stroke:var(--muted);stroke-width:1.2}
+.plan .pf{fill:var(--surface2);stroke:var(--line2)}
+.plan .pb{fill:color-mix(in srgb,var(--turq) 28%,transparent);stroke:var(--turq)}
+.plan .pg{fill:var(--gold);stroke:var(--gold2)}
+.plan .pe{fill:var(--good);stroke:none}
+.plan text{fill:var(--fg);font-size:9px;text-anchor:middle;font-family:var(--f-ui)}
+.plan .pt{fill:var(--on-gold)}
+.plan .pp{fill:none;stroke:var(--gold2);stroke-width:3;stroke-dasharray:6 6;animation:dash 1s linear infinite;stroke-linecap:round;stroke-linejoin:round}
+@keyframes dash{to{stroke-dashoffset:-12}}
+.pay{display:flex;flex-direction:column;gap:8px}
+.pay label{display:flex;gap:12px;align-items:center;border:1px solid var(--line2);border-radius:10px;padding:12px 14px;background:var(--surface2)}
+.pay input{width:auto;accent-color:var(--gold)}
+.bar{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.cd{font-family:var(--f-display);font-size:42px;color:var(--gold2);direction:ltr;font-weight:600}
+details{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.ph.empty{border-style:dashed;border-color:var(--line);align-items:center;text-align:center;padding:30px 18px;gap:10px;justify-content:center}
+.ph.empty b{font-family:var(--f-display);font-size:21px;font-weight:600}
+/* editorial hotel card */
+.hc{background:var(--surface);border:1px solid var(--line2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.hc .emb{position:relative;aspect-ratio:16/8.5;background:radial-gradient(70% 90% at 50% 105%,color-mix(in srgb,var(--gold) 22%,transparent),transparent 70%),linear-gradient(180deg,var(--surface2),var(--surface));border-bottom:1px solid var(--line2)}
+.hc .emb svg{position:absolute;inset:0;width:100%;height:100%}
+.hc .dst,.hc .free{position:absolute;top:12px;font-size:11.5px;padding:2px 12px;border-radius:999px;backdrop-filter:blur(8px)}
+.hc .dst{inset-inline-start:12px;color:var(--gold2);border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.hc .free{inset-inline-end:12px;color:var(--turq);border:1px solid color-mix(in srgb,var(--turq) 50%,transparent);background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.hc .hb{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px}
+.hc .stars{color:var(--gold);font-size:11px;letter-spacing:3px}
+.hc h3{font-size:27px;line-height:1.15}
+.hc .pr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-top:1px solid var(--line2);padding-top:14px;margin-top:6px}
+.hc .pr small{display:block;font-size:11px;color:var(--muted)}
+.hc .pr b{font-family:var(--f-display);font-size:30px;color:var(--gold2);font-weight:600;line-height:1}
+.hc .pr i{font-style:normal;font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.spin,.live i,.plan .pp{animation:none}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="side"><button class="ibtn" id="langBtn" aria-label="Language">EN</button><button class="ibtn" id="qrBtn" aria-label="QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg></button></div>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><ellipse cx="12" cy="7" rx="4" ry="5"/><path d="M12 12v11M6 16h12"/></svg>ANKH STAY</div>
+    <div class="side end"><button class="ibtn" id="bellBtn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="bellBadge" hidden>0</span></button></div>
+  </header>
+
+  <section class="tab" id="tab-map">
+    <div><h1 class="hd" id="mapH"></h1><div class="h-sub" id="mapSub"></div></div>
+    <div class="stage map" id="mapStage"><canvas id="mapCanvas"></canvas><div id="mapLbls"></div>
+      <div class="live"><i></i><span id="liveTxt"></span></div>
+      <div class="zoom"><button id="zIn" aria-label="+">+</button><button id="zOut" aria-label="-">−</button><button id="zMe" aria-label="Locate">◎</button></div>
+      <div class="mcard" id="mCard" hidden></div>
+      <div class="hint" id="mapHint"></div></div>
+    <div class="sec-t"><h2 id="nearH"></h2></div>
+    <div class="cards" id="homeCards"></div>
+    <div class="sec-t"><h2 id="flawH"></h2></div>
+    <div class="pairs" id="pairs"></div>
+  </section>
+
+  <section class="tab" id="tab-search" hidden>
+    <div><h1 class="hd" id="seaH"></h1><div class="h-sub" id="seaSub"></div></div>
+    <div class="chips" id="fchips"></div>
+    <div class="note" id="searchNote"></div>
+    <div class="cards" id="searchCards"></div>
+  </section>
+
+  <section class="tab" id="tab-trip" hidden><div id="tripBody"></div></section>
+
+  <section class="tab" id="tab-near" hidden>
+    <div><h1 class="hd" id="nearTitle"></h1><div class="h-sub" id="nearSub"></div></div>
+    <div class="seg" id="nearBase"></div>
+    <div class="chips" id="nearType"></div>
+    <div class="cards" id="nearList"></div>
+  </section>
+
+  <section class="tab" id="tab-gal" hidden>
+    <div><h1 class="hd" id="galH"></h1><div class="h-sub" id="galSub"></div></div>
+    <div class="card" id="wallet"></div>
+    <div class="gal" id="galTop"></div>
+    <div class="sec-t"><h2 id="galAllH"></h2><button class="btn sm" id="upBtn"></button></div>
+    <div class="gal" id="galAll"></div>
+    <div class="note" id="galNote"></div>
+  </section>
+</div>
+
+<button class="fab" id="aiFab" aria-label="AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></button>
+<nav class="tabs"><div class="in" id="tabs"></div></nav>
+
+<div class="gate" id="gate">
+  <div class="box">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><ellipse cx="12" cy="7" rx="4" ry="5"/><path d="M12 12v11M6 16h12"/></svg>ANKH STAY</div>
+    <div class="eyebrow">EGYPT · HALF-DAY STAYS</div><div class="lang" id="gateLang"><button data-lang="ar" aria-pressed="true">العربية</button><button data-lang="en" aria-pressed="false">English</button></div>
+    <h2 style="font-size:24px" id="gateH"></h2>
+    <p style="margin:0" id="gateP"></p>
+    <div id="gateAct" style="width:100%;display:flex;flex-direction:column;gap:10px">
+      <select id="gateCity" aria-label="City"></select>
+      <button class="btn" id="gateAllow"></button>
+      <div class="note" id="gateNote"></div>
+    </div>
+    <div id="gateWait" hidden><div><span class="spin"></span></div><div id="gateWaitTxt"></div></div>
+  </div>
+</div>
+
+<div class="sheet" id="hotelSheet" hidden></div>
+<div class="sheet small" id="miniSheet" hidden><div class="panel" id="miniPanel"></div></div>
+<div class="toast" id="toast" hidden><div id="toastTxt"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const APP_URL=(location.protocol.indexOf('http')===0?location.href.split('#')[0]:'https://qr-code-system-b5852e.netlify.app/');
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const S={lang:'ar',city:'cairo',tab:'map',feat:new Set(),bookings:[],notes:[],base:'me',nearType:'all',chat:[],map:null,hv:null,bk:null,sel:null,user:null,points:0,credit:0,lock:null,meets:[],reqs:[],rchat:[],photos:[],guide:null,guest:'eg',floor:null,lockT:null};
+const L=(a,e)=>S.lang==='ar'?a:e;
+const nf=n=>Number(n).toLocaleString(S.lang==='ar'?'ar-EG':'en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const km=k=>k<1?nf(Math.round(k*1000))+L(' متر',' m'):nf(Math.round(k*10)/10)+L(' كم',' km');
+function travel(k){ if(k<1.2) return L('مشي ','Walk ')+nf(Math.max(1,Math.ceil(k/0.075)))+L(' د',' min'); if(k<60) return L('بالعربية ','Drive ')+nf(Math.ceil(k/0.5)+2)+L(' د',' min'); return L('سفر بين مدن','Intercity trip'); }
+function hav(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng);const q=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q));}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)}
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+
+const CITY={cairo:{a:'القاهرة',e:'Cairo',lat:30.0444,lng:31.2357},giza:{a:'الجيزة',e:'Giza',lat:29.987,lng:31.2118},alex:{a:'الإسكندرية',e:'Alexandria',lat:31.2001,lng:29.9187},luxor:{a:'الأقصر',e:'Luxor',lat:25.6872,lng:32.6396},aswan:{a:'أسوان',e:'Aswan',lat:24.0889,lng:32.8998},sharm:{a:'شرم الشيخ',e:'Sharm El Sheikh',lat:27.9158,lng:34.33},hurghada:{a:'الغردقة',e:'Hurghada',lat:27.2579,lng:33.8116},dahab:{a:'دهب',e:'Dahab',lat:28.5096,lng:34.5136},matrouh:{a:'مرسى مطروح',e:'Marsa Matrouh',lat:31.3543,lng:27.2373},portsaid:{a:'بورسعيد',e:'Port Said',lat:31.2653,lng:32.3019}};
+const cn=id=>L(CITY[id].a,CITY[id].e);
+const CL={giza:'cairo'};
+const FEATS=[['pool','حمام سباحة','Swimming pool'],['sea','إطلالة بحر','Sea view'],['nile','إطلالة نيل','Nile view'],['pyr','إطلالة أهرامات','Pyramids view'],['brk','فطار','Breakfast'],['park','موقف سيارات','Parking'],['fam','مناسب للعائلات','Family friendly'],['air','قريب من المطار','Near airport'],['metro','قريب من المترو أو المحطة','Near metro / station'],['wifi','واي فاي سريع','Fast Wi-Fi'],['lift','أسانسير','Elevator'],['qr','دخول بكود QR','QR check-in'],['sup','دعم ٢٤ ساعة','24h support'],['shuttle','توصيل من المطار','Airport shuttle']];
+const fl=id=>{const f=FEATS.find(f=>f[0]===id);return f?L(f[1],f[2]):id};
+const HOTELS=[
+{id:'h1',n:'نفرتيتي ريزيدنس',e:'Nefertiti Residence',city:'cairo',lat:30.0459,lng:31.2243,st:4,price:1400,fl:9,cols:6,style:'stepped',roof:'pyramid',wall:'#2b4b82',rate:4.6,f:['wifi','lift','brk','metro','qr','sup']},
+{id:'h2',n:'زمالك نايل هاوس',e:'Zamalek Nile House',city:'cairo',lat:30.0609,lng:31.2197,st:5,price:2600,fl:12,cols:5,style:'tower',roof:'flat',wall:'#3a3f78',rate:4.8,f:['nile','pool','brk','lift','park','wifi','qr','sup']},
+{id:'h3',n:'ترانزيت المطار',e:'Airport Transit Inn',city:'cairo',lat:30.1219,lng:31.4056,st:3,price:900,fl:6,cols:6,style:'block',roof:'flat',wall:'#35556b',rate:4.3,f:['air','shuttle','wifi','qr','sup','lift']},
+{id:'h4',n:'أهرامات فيو إن',e:'Pyramids View Inn',city:'giza',lat:29.9792,lng:31.1342,st:4,price:1800,fl:7,cols:5,style:'stepped',roof:'pyramid',wall:'#7a5a2e',rate:4.7,f:['pyr','pool','brk','fam','park','wifi']},
+{id:'h5',n:'كورنيش إسكندرية ستاي',e:'Corniche Alex Stay',city:'alex',lat:31.2156,lng:29.9553,st:4,price:1500,fl:10,cols:5,style:'block',roof:'flat',wall:'#2e5f7a',rate:4.5,f:['sea','wifi','brk','lift','qr','metro']},
+{id:'h6',n:'ميامي بيتش لودج',e:'Miami Beach Lodge',city:'alex',lat:31.2653,lng:29.9937,st:3,price:1100,fl:6,cols:6,style:'block',roof:'flat',wall:'#4a6c7a',rate:4.2,f:['sea','pool','fam','park','brk']},
+{id:'h7',n:'كرنك لودج',e:'Karnak Lodge',city:'luxor',lat:25.7188,lng:32.6573,st:4,price:1300,fl:5,cols:6,style:'stepped',roof:'pyramid',wall:'#8a6a3a',rate:4.6,f:['pool','brk','fam','wifi','park','qr']},
+{id:'h8',n:'الضفة الغربية هاوس',e:'West Bank House',city:'luxor',lat:25.7402,lng:32.6073,st:3,price:850,fl:4,cols:5,style:'block',roof:'flat',wall:'#6b5b3e',rate:4.4,f:['nile','brk','wifi','fam']},
+{id:'h9',n:'فيلة نوبة إن',e:'Philae Nubia Inn',city:'aswan',lat:24.0889,lng:32.8998,st:4,price:1250,fl:5,cols:5,style:'block',roof:'flat',wall:'#a0602f',rate:4.7,f:['nile','pool','brk','wifi','qr']},
+{id:'h10',n:'خليج نعمة ريزورت',e:'Naama Bay Resort',city:'sharm',lat:27.9158,lng:34.33,st:5,price:2900,fl:6,cols:6,style:'stepped',roof:'flat',wall:'#2b6f78',rate:4.8,f:['sea','pool','fam','brk','park','wifi','shuttle','sup']},
+{id:'h11',n:'الغردقة مارينا ستاي',e:'Hurghada Marina Stay',city:'hurghada',lat:27.2579,lng:33.8116,st:4,price:1700,fl:8,cols:5,style:'block',roof:'flat',wall:'#285d8c',rate:4.5,f:['sea','pool','brk','park','wifi','air']},
+{id:'h12',n:'دهب بلو هول',e:'Dahab Blue Hole Lodge',city:'dahab',lat:28.5096,lng:34.5136,st:3,price:700,fl:4,cols:5,style:'block',roof:'flat',wall:'#2f7f86',rate:4.6,f:['sea','brk','wifi','fam']},
+{id:'h13',n:'مطروح لاجون',e:'Matrouh Lagoon',city:'matrouh',lat:31.3543,lng:27.2373,st:4,price:1350,fl:6,cols:5,style:'block',roof:'flat',wall:'#3d7aa0',rate:4.4,f:['sea','pool','fam','park','brk']},
+{id:'h14',n:'قناة ستاي',e:'Canal Stay',city:'portsaid',lat:31.2653,lng:32.3019,st:3,price:800,fl:7,cols:5,style:'block',roof:'flat',wall:'#46547f',rate:4.1,f:['sea','wifi','lift','qr','metro']}
+];
+const hn=h=>L(h.n,h.e);
+const half=h=>Math.round(h.price*0.55/10)*10;
+const hotel=id=>HOTELS.find(h=>h.id===id);
+const PLACES=[
+['cairo','a','المتحف المصري','Egyptian Museum',30.0478,31.2336],['cairo','a','خان الخليلي','Khan el-Khalili',30.0476,31.2624],['cairo','a','قلعة صلاح الدين','Saladin Citadel',30.0287,31.2612],['cairo','r','ريحة البلد للمشويات','Rihet el-Balad Grill',30.047,31.238],['cairo','r','كشري الحارة','Koshary el-Hara',30.043,31.24],['cairo','r','كافيه النيل','Nile Cafe',30.058,31.224],
+['giza','a','الأهرامات','The Pyramids',29.9792,31.1342],['giza','a','المتحف المصري الكبير','Grand Egyptian Museum',29.9942,31.119],['giza','r','إطلالة الهرم','Pyramid Terrace',29.976,31.138],['giza','r','فول وفلافل الجيزة','Giza Ful & Falafel',29.987,31.21],
+['alex','a','قلعة قايتباي','Qaitbay Citadel',31.214,29.8855],['alex','a','مكتبة الإسكندرية','Bibliotheca Alexandrina',31.2089,29.9092],['alex','r','سمك الميناء','Harbour Fish',31.206,29.893],['alex','r','كافيه الكورنيش','Corniche Cafe',31.21,29.94],
+['luxor','a','معبد الكرنك','Karnak Temple',25.7188,32.6573],['luxor','a','معبد الأقصر','Luxor Temple',25.6995,32.6392],['luxor','a','وادي الملوك','Valley of the Kings',25.7402,32.6014],['luxor','r','مطعم الضفة','El Deffa Restaurant',25.702,32.64],['luxor','r','حمام وفطير','Pigeon & Feteer House',25.705,32.645],
+['aswan','a','معبد فيلة','Philae Temple',24.0258,32.8843],['aswan','a','القرية النوبية','Nubian Village',24.07,32.88],['aswan','r','مطعم نوبي','Nubian Restaurant',24.089,32.899],['aswan','r','كافيه الفلوكة','Felucca Cafe',24.088,32.899],
+['sharm','a','محمية رأس محمد','Ras Mohamed Reserve',27.73,34.25],['sharm','a','خليج نعمة','Naama Bay',27.9158,34.33],['sharm','r','سمك مشوي نعمة','Naama Grilled Fish',27.915,34.328],['sharm','r','كافيه الشاطئ','Beach Cafe',27.918,34.331],
+['hurghada','a','رحلة الجفتون','Giftun Island Trip',27.18,33.95],['hurghada','a','مارينا الغردقة','Hurghada Marina',27.2579,33.8116],['hurghada','r','مطعم المارينا','Marina Seafood',27.259,33.813],['hurghada','r','حلويات الغردقة','Hurghada Sweets',27.256,33.81],
+['dahab','a','البلو هول','Blue Hole',28.572,34.537],['dahab','a','لاجونا دهب','Dahab Lagoon',28.48,34.5],['dahab','r','مطعم الشاطئ','Beach Restaurant',28.51,34.514],['dahab','r','قهوة البدو','Bedouin Cafe',28.508,34.512],
+['matrouh','a','شاطئ كليوباترا','Cleopatra Beach',31.356,27.107],['matrouh','a','شاطئ عجيبة','Agiba Beach',31.39,27.065],['matrouh','r','مطعم الجمل','El Gamal Restaurant',31.355,27.238],['matrouh','r','قهوة البحر','Sea Cafe',31.353,27.236],
+['portsaid','a','فنار بورسعيد','Port Said Lighthouse',31.2653,32.3019],['portsaid','a','المتحف الحربي','Military Museum',31.2605,32.3],['portsaid','r','سمك بورسعيد','Port Said Fish',31.264,32.303],['portsaid','r','قهوة الميناء','Port Cafe',31.263,32.3]
+].map(p=>({city:p[0],t:p[1],a:p[2],e:p[3],lat:p[4],lng:p[5]}));
+const pn=p=>L(p.a,p.e);
+const FLAWS=[
+[['إجبارك على يوم كامل','Forced full-day bookings'],['حجز نص يوم ١٢ ساعة، وتدفع اللي هتستخدمه','12-hour half-day stays, pay for what you use']],
+[['رسوم مخفية +٣٠٪ عند الدفع','Hidden +30% fees at checkout'],['سعر نهائي شامل من أول شاشة','All-in price from the first screen']],
+[['صور مضللة وتقييمات مزيفة','Misleading photos, fake reviews'],['صور حقيقية من نزلاء موثقين','Real photos from verified guests']],
+[['حجز مزدوج على نفس الغرفة','Double-booked rooms'],['قفل لحظي ١٠ دقايق','10-minute instant room lock']],
+[['رفض التسكين فجأة','Surprise check-in refusals'],['شروط ومستندات واضحة قبل الحجز','Documents and rules shown before booking']],
+[['دفع ببطاقة دولية بس','International cards only'],['محافظ، InstaPay، ميزة، أو الدفع عند الوصول','Wallets, InstaPay, Meeza, or pay on arrival']],
+[['إلغاء بيخسّرك فلوسك','Cancelling loses your money'],['إلغاء عادل وإعادة طرح الغرفة فورًا','Fair cancellation, room re-listed instantly']],
+[['ضياع أرقام الهواتف وSpam','Phone numbers leaked, spam'],['شات مشفر من غير كشف رقمك','Encrypted chat, number hidden']],
+[['دعم آلي مفيش حد يرد','Bots and no human support'],['زر SOS بيوصلك ببشر فورًا','SOS button reaches a human at once']]
+];
+
+/* ---------- availability ---------- */
+const kc=new Map();
+function parseKey(k){let r=kc.get(k);if(!r){const [d,ty,st]=k.split('|');const s=new Date(d+'T'+pad(+st)+':00').getTime();r={s,e:s+(ty==='half'?12:24)*36e5};kc.set(k,r)}return r}
+function isBooked(h,f,c,k){
+  const w=parseKey(k);
+  for(const b of S.bookings)if(b.status!=='out'&&b.hid===h.id&&b.fl===f&&b.c===c&&w.s<b.e&&w.e>b.s)return true;
+  const lk=S.lock;if(lk&&lk.hid===h.id&&lk.fl===f&&lk.c===c&&w.s<lk.e&&w.e>lk.s)return true;
+  return hash(h.id+'|'+k+'|'+f+'|'+c)%100<38;
+}
+const defKey=()=>todayStr()+'|half|'+new Date().getHours();
+function freeNow(h){let n=0,k=defKey();for(let f=0;f<h.fl;f++)for(let c=0;c<h.cols;c++)if(!isBooked(h,f,c,k))n++;return n}
+function roomInfo(h,f,c){const suite=f===h.fl-1&&c>=h.cols-2;const view=c%2===1;return suite?{t:L('جناح','Suite'),m:1.6}:view?{t:L('إطلالة','View'),m:1.15}:{t:L('عادية','Standard'),m:1}}
+const rno=(f,c)=>(f+1)*100+c+1;
+const me=()=>CITY[S.city];
+const sorted=(from=me())=>HOTELS.map(h=>({...h,d:hav(from,h)})).sort((a,b)=>a.d-b.d);
+const active=()=>[...S.bookings].reverse().find(b=>b.status!=='out');
+
+function toast(t){const el=$('#toast');$('#toastTxt').textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3400)}
+function addNote(ti,bo){S.notes.unshift({id:Math.random(),ti,bo,read:false,at:new Date()});updBell();toast(ti)}
+function updBell(){const n=S.notes.filter(x=>!x.read).length;const b=$('#bellBadge');b.hidden=!n;b.textContent=nf(n)}
+
+/* ---------- three.js helpers ---------- */
+function facadeTex(h,f0,f1,key){
+  const C=h.cols,N=f1-f0,cw=40,ch=34,cv=document.createElement('canvas');cv.width=C*cw+8;cv.height=N*ch+8;
+  const g=cv.getContext('2d');g.fillStyle=h.wall;g.fillRect(0,0,cv.width,cv.height);
+  for(let f=f0;f<f1;f++){const y=(f1-1-f)*ch+4;
+    for(let c=0;c<C;c++){const x=c*cw+4,bk=isBooked(h,f,c,key);
+      g.fillStyle=bk?'#2a3556':(hash(h.id+f+c)%5===0?'#fff1c4':'#ffd27a');g.fillRect(x+7,y+6,cw-14,ch-12);
+      if(!bk){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+7,y+6,cw-14,3)}}}
+  const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t;
+}
+function buildHotel(h,key){
+  const grp=new THREE.Group(),fh=.42,W=h.cols*.34,D=W*.8;let tiers;
+  if(h.style==='stepped'){const a=Math.ceil(h.fl*.5),b=Math.ceil(h.fl*.8);tiers=[[0,a,1],[a,b,.78],[b,h.fl,.56]]}
+  else if(h.style==='tower')tiers=[[0,h.fl,.72]];else tiers=[[0,h.fl,1]];
+  let y=0,topW=W,topD=D;
+  for(const [f0,f1,s] of tiers){const w=W*s,d=D*s,hh=(f1-f0)*fh,tex=facadeTex(h,f0,f1,key);
+    const side=new THREE.MeshLambertMaterial({map:tex}),plain=new THREE.MeshLambertMaterial({color:h.wall});
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),[side,side,plain,plain,side,side]);m.position.y=y+hh/2;grp.add(m);y+=hh;topW=w;topD=d}
+  if(h.roof==='pyramid'){const p=new THREE.Mesh(new THREE.ConeGeometry(topW*.74,topW*.55,4),new THREE.MeshLambertMaterial({color:0xc9a45c}));p.rotation.y=Math.PI/4;p.position.y=y+topW*.275;grp.add(p);y+=topW*.55}
+  else{const r=new THREE.Mesh(new THREE.BoxGeometry(topW*1.04,.08,topD*1.04),new THREE.MeshLambertMaterial({color:0xc9a45c}));r.position.y=y+.04;grp.add(r);y+=.08}
+  const door=new THREE.Mesh(new THREE.BoxGeometry(W*.3,.34,.05),new THREE.MeshBasicMaterial({color:0xffe08a}));door.position.set(0,.17,D/2+.03);grp.add(door);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(W*.95,W*.95,.08,40),new THREE.MeshLambertMaterial({color:0x20232e}));base.position.y=-.04;grp.add(base);
+  if(h.f.includes('pool')){const p=new THREE.Mesh(new THREE.BoxGeometry(W*.5,.03,W*.3),new THREE.MeshBasicMaterial({color:0x5fb3a6}));p.position.set(W*.3,.02,D/2+W*.3);grp.add(p)}
+  for(const sx of[-1,1]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.02,.03,.35,6),new THREE.MeshLambertMaterial({color:0x6b4a2a}));t.position.set(sx*W*.62,.17,D/2+.1);grp.add(t);
+    const c=new THREE.Mesh(new THREE.ConeGeometry(.16,.22,7),new THREE.MeshLambertMaterial({color:0x2f9e6a}));c.position.set(sx*W*.62,.42,D/2+.1);grp.add(c)}
+  grp.userData={hid:h.id,height:y,W};return grp;
+}
+function disposeGroup(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})})}
+function makeViewer(canvas,o={}){
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(o.fov||42,1,.1,100);
+  cam.position.set(...(o.cam||[0,5,10]));cam.lookAt(...(o.look||[0,1.4,0]));
+  scene.add(new THREE.HemisphereLight(0xcfe3ff,0x20304f,.95));
+  const sun=new THREE.DirectionalLight(0xffe2a8,.85);sun.position.set(6,10,5);scene.add(sun);
+  const root=new THREE.Group();scene.add(root);const V={root,rot:0};
+  let drag=false,lx=0,alive=true,raf=0;
+  function resize(){const r=canvas.getBoundingClientRect();if(r.width<2)return;renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+  const ro=new ResizeObserver(resize);ro.observe(canvas);resize();
+  canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;canvas.setPointerCapture(e.pointerId)});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;V.rot+=(e.clientX-lx)*.01;lx=e.clientX});
+  canvas.addEventListener('pointerup',()=>drag=false);
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  (function loop(){if(!alive)return;raf=requestAnimationFrame(loop);if(!drag&&!reduce)V.rot+=.004;root.rotation.y=V.rot;renderer.render(scene,cam)})();
+  V.dispose=()=>{alive=false;cancelAnimationFrame(raf);ro.disconnect();disposeGroup(root);renderer.dispose()};
+  return V;
+}
+
+/* ---------- Egypt hologram map ---------- */
+const EGY=[[25,31.57],[27.2,31.35],[29.9,31.2],[31.0,31.6],[32.3,31.27],[34.25,31.22],[34.9,29.5],[34.4,28.0],[34.25,27.75],[33.9,28.4],[32.6,29.95],[32.65,29.6],[33.4,28.0],[33.8,27.25],[34.9,25.1],[35.5,23.9],[36.9,22.0],[25,22]];
+const NILE=[[24.09,32.9],[24.98,32.87],[25.69,32.64],[26.16,32.72],[26.56,31.69],[27.18,31.18],[28.1,30.75],[29.07,31.1],[30.05,31.24]];
+const DEL_W=[[30.05,31.24],[30.6,31.0],[31.0,30.8],[31.45,30.4]],DEL_E=[[30.05,31.24],[30.6,31.4],[31.0,31.7],[31.42,31.82]];
+const mp=(lat,lng)=>new THREE.Vector3((lng-30.5)*.89,0,-(lat-27));
+(function placeHotels(){const g={};HOTELS.forEach(h=>{(g[CL[h.city]||h.city]=g[CL[h.city]||h.city]||[]).push(h)});
+  Object.entries(g).forEach(([cid,arr])=>{const c=mp(CITY[cid].lat,CITY[cid].lng),n=arr.length,r=n===1?0:n===2?.34:.52;
+    arr.forEach((h,i)=>{const a=-Math.PI/2+i/n*Math.PI*2;h.dp=new THREE.Vector3(c.x+Math.cos(a)*r,0,c.z+Math.sin(a)*r);h.cl=cid})})})();
+const CLUSTERS=[...new Set(HOTELS.map(h=>h.cl))];
+
+function makeMap(canvas){
+  const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,200);
+  scene.add(new THREE.HemisphereLight(0xcfe3ff,0x1a1c26,1));const sun=new THREE.DirectionalLight(0xffe2a8,.8);sun.position.set(4,10,6);scene.add(sun);
+  const M={scene,cam,hotels:{},C:{tx:0,tz:0,dist:15,az:0,pol:.95},G:{tx:0,tz:0,dist:15,az:0,pol:.95},near:false,onTap:null,onFrame:null};
+  /* land */
+  const shp=new THREE.Shape();EGY.forEach(([lat,lng],i)=>{const x=(lng-30.5)*.89,y=lat-27;i?shp.lineTo(x,y):shp.moveTo(x,y)});
+  const geo=new THREE.ExtrudeGeometry(shp,{depth:.18,bevelEnabled:false});
+  const land=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x1b1e2a}));land.rotation.x=-Math.PI/2;scene.add(land);
+  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(geo,30),new THREE.LineBasicMaterial({color:0xc9a45c}));edge.rotation.x=-Math.PI/2;scene.add(edge);
+  const sea=new THREE.Mesh(new THREE.CircleGeometry(60,48),new THREE.MeshBasicMaterial({color:0x06070a}));sea.rotation.x=-Math.PI/2;sea.position.y=-.05;scene.add(sea);
+  /* grid */
+  const gp=[];for(let lat=22;lat<=32;lat+=2){const a=mp(lat,25),b=mp(lat,37);gp.push(a.x,.19,a.z,b.x,.19,b.z)}for(let lng=26;lng<=36;lng+=2){const a=mp(22,lng),b=mp(32,lng);gp.push(a.x,.19,a.z,b.x,.19,b.z)}
+  const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));scene.add(new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:0xc9a45c,transparent:true,opacity:.16})));
+  /* nile */
+  const tubes=[NILE.concat(DEL_W.slice(1)),NILE.concat(DEL_E.slice(1))];const curves=[];
+  tubes.forEach(pts=>{const cv=new THREE.CatmullRomCurve3(pts.map(([la,ln])=>{const v=mp(la,ln);v.y=.22;return v}));curves.push(cv);
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(cv,120,.02,8,false),new THREE.MeshBasicMaterial({color:0xe6c883})));
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(cv,120,.06,8,false),new THREE.MeshBasicMaterial({color:0xe6c883,transparent:true,opacity:.16})))});
+  const pulses=[0,.33,.66].map(o=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.045,12,12),new THREE.MeshBasicMaterial({color:0xfff3c4}));m.userData.o=o;scene.add(m);return m});
+  /* stars */
+  const sp=[];for(let i=0;i<500;i++){const r=30+Math.random()*25,a=Math.random()*Math.PI*2,e=Math.random()*1.2+.1;sp.push(Math.cos(a)*r*Math.cos(e),Math.sin(e)*r,Math.sin(a)*r*Math.cos(e))}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xe6c883,size:.16,sizeAttenuation:true})));
+  /* beacons + buildings */
+  const goldM=new THREE.MeshLambertMaterial({color:0xc9a45c,emissive:0x2e2100});
+  M.pickables=[];
+  HOTELS.forEach(h=>{
+    const b=new THREE.Group();b.position.set(h.dp.x,.18,h.dp.z);b.userData={hid:h.id};
+    const ob=new THREE.Mesh(new THREE.CylinderGeometry(.018,.04,.5,4),goldM);ob.rotation.y=Math.PI/4;ob.position.y=.27;
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(.032,.1,4),goldM);tip.rotation.y=Math.PI/4;tip.position.y=.55;
+    const ring=new THREE.Mesh(new THREE.RingGeometry(.12,.16,32),new THREE.MeshBasicMaterial({color:0x5fb3a6,transparent:true,opacity:.8,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;
+    const hit=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.9,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=.4;hit.userData={hid:h.id};
+    b.add(ob,tip,ring,hit);scene.add(b);M.pickables.push(hit);
+    M.hotels[h.id]={b,ring,bld:null};
+  });
+  M.rebuildBuildings=()=>{HOTELS.forEach(h=>{const o=M.hotels[h.id];if(o.bld){scene.remove(o.bld);disposeGroup(o.bld)}
+    const g=buildHotel(h,defKey());g.scale.setScalar(.16);g.position.set(h.dp.x,.18,h.dp.z);g.visible=M.near;scene.add(g);o.bld=g})};
+  M.rebuildBuildings();
+  M.refreshFree=()=>{HOTELS.forEach(h=>{const f=freeNow(h)/(h.fl*h.cols);M.hotels[h.id].ring.material.color.setHex(f>.15?0x5fb3a6:0xc2574c)})};M.refreshFree();
+  /* me marker */
+  const meG=new THREE.Group();const mt=new THREE.Mesh(new THREE.TorusGeometry(.1,.025,8,20),goldM);mt.position.y=.4;const ms=new THREE.Mesh(new THREE.BoxGeometry(.04,.3,.04),goldM);ms.position.y=.2;const ma=new THREE.Mesh(new THREE.BoxGeometry(.2,.04,.04),goldM);ma.position.y=.28;
+  const mr=new THREE.Mesh(new THREE.RingGeometry(.2,.24,40),new THREE.MeshBasicMaterial({color:0xc9a45c,side:THREE.DoubleSide,transparent:true,opacity:.9}));mr.rotation.x=-Math.PI/2;mr.position.y=.02;meG.add(mt,ms,ma,mr);meG.scale.setScalar(.6);scene.add(meG);
+  M.setMe=()=>{const p=mp(me().lat,me().lng);meG.position.set(p.x-.28,.18,p.z+.3)};M.setMe();
+  /* camera control */
+  M.fly=(x,z,d,pol)=>{Object.assign(M.G,{tx:x,tz:z,dist:d});if(pol!=null)M.G.pol=pol};
+  M.flyCity=(id,d=3)=>{const p=mp(CITY[id].lat,CITY[id].lng);M.fly(p.x,p.z,d,.75)};
+  M.home=()=>{M.fly(0,0,15,.95);M.G.az=0};
+  const ptr=new Map();let moved=0,pd=0;
+  canvas.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId);moved=0;if(ptr.size===2){const [a,b]=[...ptr.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+  canvas.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptr.size===1){moved+=Math.abs(dx)+Math.abs(dy);M.G.az-=dx*.006;M.C.az-=dx*.006;M.G.pol=Math.min(1.25,Math.max(.25,M.G.pol+dy*.004));M.C.pol=M.G.pol}
+    else if(ptr.size===2){const [a,b]=[...ptr.values()];const nd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)M.G.dist=Math.min(18,Math.max(1.6,M.G.dist*pd/nd));pd=nd;moved+=10}});
+  const up=e=>{if(ptr.size===1&&moved<6&&M.onTap){const r=canvas.getBoundingClientRect();M.onTap((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1)}ptr.delete(e.pointerId);pd=0};
+  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId)});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();M.G.dist=Math.min(18,Math.max(1.6,M.G.dist*(1+e.deltaY*.001)))},{passive:false});
+  function resize(){const r=canvas.getBoundingClientRect();if(r.width<2)return;R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+  const ro=new ResizeObserver(resize);ro.observe(canvas);resize();
+  let alive=true,raf=0,t0=0;M.active=true;
+  (function loop(ts){if(!alive)return;raf=requestAnimationFrame(loop);if(!M.active)return;const t=(ts||0)/1000;
+    const C=M.C,G=M.G;for(const k of['tx','tz','dist','az','pol'])C[k]+=(G[k]-C[k])*.09;
+    cam.position.set(C.tx+C.dist*Math.sin(C.pol)*Math.sin(C.az),C.dist*Math.cos(C.pol),C.tz+C.dist*Math.sin(C.pol)*Math.cos(C.az));cam.lookAt(C.tx,.2,C.tz);
+    const near=C.dist<3.4;if(near!==M.near){M.near=near;HOTELS.forEach(h=>{const o=M.hotels[h.id];o.bld.visible=near;o.b.children.forEach((c,i)=>{if(i<3)c.visible=!near})})}
+    pulses.forEach((p,i)=>{const cv=curves[i%2];p.position.copy(cv.getPoint((t*.08+p.userData.o)%1))});
+    HOTELS.forEach(h=>{const o=M.hotels[h.id];const s=1+.25*Math.sin(t*2+h.fl);o.ring.scale.set(s,s,s);o.ring.material.opacity=S.sel===h.id?1:.7;if(S.sel===h.id)o.ring.material.color.setHex(0xc9a45c)});
+    mr.scale.setScalar(1+.3*Math.sin(t*3));mt.rotation.y=t*2;
+    R.render(scene,cam);if(M.onFrame)M.onFrame()})();
+  M.pick=(x,y)=>{const rc=new THREE.Raycaster();rc.setFromCamera({x,y},cam);const targets=M.near?HOTELS.map(h=>M.hotels[h.id].bld):M.pickables;const hit=rc.intersectObjects(targets,true)[0];if(!hit)return null;let o=hit.object;while(o&&!(o.userData&&o.userData.hid))o=o.parent;return o?o.userData.hid:null};
+  M.project=v=>{const p=v.clone().project(cam);return {x:(p.x+1)/2*canvas.clientWidth,y:(1-p.y)/2*canvas.clientHeight,z:p.z}};
+  M.dispose=()=>{alive=false;cancelAnimationFrame(raf);ro.disconnect();R.dispose()};
+  return M;
+}
+function buildMapUI(){
+  if(S.map){S.map.dispose();S.map=null}
+  const M=S.map=makeMap($('#mapCanvas'));const lb=$('#mapLbls');lb.innerHTML='';
+  const cities=CLUSTERS.map(cid=>{const el=document.createElement('button');el.className='lbl c';el.onclick=()=>M.flyCity(cid);lb.appendChild(el);return {cid,el,p:mp(CITY[cid].lat,CITY[cid].lng)}});
+  const hs=HOTELS.map(h=>{const el=document.createElement('button');el.className='lbl';el.onclick=()=>selectHotel(h.id);lb.appendChild(el);return {h,el}});
+  M.labelsText=()=>{cities.forEach(c=>{const n=HOTELS.filter(h=>h.cl===c.cid).length;c.el.textContent=cn(c.cid)+' · '+nf(n)});hs.forEach(o=>o.el.textContent=hn(o.h)+' · '+nf(freeNow(o.h))+L(' فاضية',' free'))};M.labelsText();
+  M.onTap=(x,y)=>{const id=M.pick(x,y);if(id)selectHotel(id)};
+  M.onFrame=()=>{cities.forEach(c=>{const v=c.p.clone();v.y=.9;const q=M.project(v);c.el.style.display=M.near?'none':'block';c.el.style.left=q.x+'px';c.el.style.top=q.y+'px'});
+    hs.forEach(o=>{const v=o.h.dp.clone();v.y=M.near?(.18+o.h.fl*.42*.16+.3):1;const q=M.project(v);o.el.style.display=M.near?'block':'none';o.el.style.left=q.x+'px';o.el.style.top=q.y+'px'})};
+  $('#zIn').onclick=()=>M.G.dist=Math.max(1.6,M.G.dist*.7);$('#zOut').onclick=()=>M.G.dist=Math.min(18,M.G.dist*1.4);$('#zMe').onclick=()=>M.flyCity(CL[S.city]||S.city);
+  M.active=S.tab==='map';setTimeout(()=>M.flyCity(CL[S.city]||S.city,6),900);
+}
+function selectHotel(id){S.sel=id;renderMapCard();const h=hotel(id);if(S.map&&!S.map.near)S.map.fly(h.dp.x,h.dp.z,3,.75)}
+function renderMapCard(){const c=$('#mCard');if(!S.sel){c.hidden=true;return}
+  const h=hotel(S.sel),d=hav(me(),h),fr=freeNow(h);c.hidden=false;
+  c.innerHTML=`<div style="min-width:0"><h3>${esc(hn(h))}</h3><div class="n">${esc(cn(h.city))} · ${km(d)} · ${nf(fr)}${L(' غرفة فاضية دلوقتي',' rooms free now')}</div><div class="n"><b style="color:#e6c883">${nf(half(h))} ${L('ج.م','EGP')}</b> ${L('نص يوم · شامل',' half-day · all-in')}</div></div><button class="btn" data-open="${h.id}">${L('ادخل الفندق','Enter')}</button>`}
+
+/* ---------- cards & tabs ---------- */
+function emblem(h){
+  const F=h.fl,cx=160,base=150,W0=Math.min(140,h.cols*21),fh=Math.min(8,104/F);let tiers;
+  if(h.style==='stepped'){const a=Math.ceil(F*.5),b=Math.ceil(F*.8);tiers=[[0,a,1],[a,b,.78],[b,F,.56]]}else if(h.style==='tower')tiers=[[0,F,.7]];else tiers=[[0,F,1]];
+  let o='<svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid meet" fill="none" stroke="var(--gold)" stroke-width="1">';
+  for(let i=0;i<14;i++)o+=`<circle cx="${(hash(h.id+'s'+i)%300)+10}" cy="${hash(h.id+'t'+i)%70+6}" r=".8" fill="var(--gold2)" stroke="none" opacity=".55"/>`;
+  let topY=base,topW=W0;
+  tiers.forEach(([f0,f1,sc])=>{const w=W0*sc,x=cx-w/2,y=base-f1*fh,hh=(f1-f0)*fh;o+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="color-mix(in srgb,var(--gold) 7%,transparent)"/>`;
+    for(let f=f0+1;f<f1;f++)o+=`<path d="M${x} ${base-f*fh}H${x+w}" opacity=".35"/>`;
+    for(let c=1;c<h.cols;c++)o+=`<path d="M${x+w*c/h.cols} ${y}V${y+hh}" opacity=".22"/>`;topY=y;topW=w});
+  if(h.roof==='pyramid')o+=`<path d="M${cx-topW*.58} ${topY}L${cx} ${topY-topW*.42}L${cx+topW*.58} ${topY}Z" fill="var(--gold)" fill-opacity=".28" stroke-width="1.2"/>`;
+  else o+=`<path d="M${cx-topW*.54} ${topY}H${cx+topW*.54}" stroke-width="2"/>`;
+  o+=`<path d="M${cx-8} ${base}V${base-12}h16V${base}" stroke-width="1.2"/><path d="M20 ${base}H300" opacity=".6"/>`;
+  if(h.f.includes('pool'))o+=`<path d="M${cx+W0*.6} ${base+6}h34" stroke="var(--turq)" stroke-width="2" opacity=".9"/>`;
+  return o+'</svg>';
+}
+function hotelCard(h,extra=''){
+  const feats=h.f.slice(0,3).map(f=>`<span class="tag ${S.feat.has(f)?'on':''}">${esc(fl(f))}</span>`).join('');
+  return `<article class="hc"><div class="emb">${emblem(h)}<span class="dst">${km(h.d)}</span><span class="free">${nf(freeNow(h))} ${L('غرفة فاضية','rooms free')}</span></div>
+  <div class="hb"><div class="stars">${'★'.repeat(h.st)}</div><h3>${esc(hn(h))}</h3><div class="note">${esc(cn(h.city))} · ${L('تقييم','Rating')} ${nf(h.rate)}</div><div class="tags">${feats}</div>${extra}
+  <div class="pr"><div><small>${L('نص يوم ١٢ ساعة · من','12-hour half-day · from')}</small><b>${nf(half(h))}</b> <i>${L('ج.م','EGP')}</i></div><button class="btn" data-open="${h.id}">${L('استكشف','Explore')}</button></div></div></article>`;
+}
+const TABS=[['map',['الخريطة','Map'],'M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4'],['search',['بحث','Search'],'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14M21 21l-5-5'],['trip',['رحلتي','My trip'],'M4 20V8l8-5 8 5v12M9 20v-6h6v6'],['near',['حواليك','Nearby'],'M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z'],['gal',['ذكريات','Memories'],'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6']];
+function drawTabs(){$('#tabs').innerHTML=TABS.map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${S.tab===t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${t[2]}"/></svg>${L(t[1][0],t[1][1])}</button>`).join('')}
+function go(t){S.tab=t;TABS.forEach(x=>$('#tab-'+x[0]).hidden=x[0]!==t);drawTabs();if(S.map)S.map.active=t==='map';renderTab(t);scrollTo(0,0)}
+function renderTab(t){({map:renderMap,search:renderSearch,trip:renderTrip,near:renderNear,gal:renderGal})[t]()}
+function renderMap(){
+  $('#mapH').textContent=L('مصر من فوق','Egypt from above');
+  $('#mapSub').textContent=L('اسحب للتدوير، قرّب على أي مدينة وهتلاقي الفنادق مبانٍ حقيقية','Drag to rotate. Zoom into a city and hotels turn into 3D buildings.');
+  $('#mapHint').textContent=L('النيل بيوصلك بالفنادق · الحلقة الفيروزية = فيه غرف فاضية','The Nile links the hotels · turquoise ring = rooms free');
+  let tot=0,hc=0;HOTELS.forEach(h=>{const f=freeNow(h);tot+=f;if(f)hc++});
+  $('#liveTxt').textContent=L(`${nf(tot)} غرفة فاضية دلوقتي في ${nf(hc)} فندق`,`${nf(tot)} rooms free right now in ${nf(hc)} hotels`);
+  $('#nearH').textContent=L('الأقرب لموقعك في '+cn(S.city),'Closest to you in '+cn(S.city));
+  $('#flawH').textContent=L('عيوب المنافسين بقت مميزات','Competitors\' flaws, now our features');
+  $('#homeCards').innerHTML=sorted().slice(0,5).map(h=>hotelCard(h)).join('');
+  $('#pairs').innerHTML=FLAWS.map(p=>`<div class="pair"><div class="bad"><small>${L('العيب','The flaw')}</small>${esc(L(p[0][0],p[0][1]))}</div><div class="good"><small>${L('عندنا','ANKH STAY')}</small>${esc(L(p[1][0],p[1][1]))}</div></div>`).join('');
+  if(S.map){S.map.labelsText();S.map.refreshFree();renderMapCard()}
+}
+function renderSearch(){
+  $('#seaH').textContent=L('دوّر بالمميزات','Search by features');$('#seaSub').textContent=L('اختار اللي محتاجه والنتيجة من الأقرب للأبعد','Pick what you need. Results run from nearest to farthest.');
+  $('#fchips').innerHTML=FEATS.map(f=>`<button class="fchip" data-f="${f[0]}" aria-pressed="${S.feat.has(f[0])}">${L(f[1],f[2])}</button>`).join('');
+  const sel=[...S.feat];let res=sorted().map(h=>({...h,m:sel.filter(f=>h.f.includes(f)).length}));const note=$('#searchNote');
+  if(!sel.length){note.textContent=L('كل الفنادق من الأقرب للأبعد. اختار مميزات لتضييق البحث.','All hotels, nearest first. Pick features to narrow down.')}
+  else{const full=res.filter(h=>h.m===sel.length);
+    if(full.length){res=full;note.textContent=L(`لقينا ${nf(full.length)} فندق فيهم كل المميزات. الأقرب أولًا والأبعد في الآخر.`,`${nf(full.length)} hotels match everything. Nearest first, farthest last.`)}
+    else{res=res.filter(h=>h.m>0).sort((a,b)=>b.m-a.m||a.d-b.d);note.innerHTML=`<span class="warn">${L('مفيش فندق فيه كل المميزات دي مع بعض.','No hotel has all of these together.')}</span> ${L('دي أقرب الفنادق بأكتر مميزات مطابقة.','Here are the nearest ones with the most matches.')}`}}
+  $('#searchCards').innerHTML=res.map(h=>{const miss=sel.filter(f=>!h.f.includes(f));return hotelCard(h,sel.length?`<div class="note">${L('مطابق','Match')} ${nf(h.m)}/${nf(sel.length)}${miss.length?' · '+L('ناقص: ','Missing: ')+miss.map(fl).join(', '):''}</div>`:'')}).join('')||`<div class="note">${L('مفيش نتائج.','No results.')}</div>`;
+}
+function nearBaseObj(){const b=active();if(S.base==='h'&&b){const h=hotel(b.hid);return {lat:h.lat,lng:h.lng,city:h.city,label:hn(h)}}return {lat:me().lat,lng:me().lng,city:S.city,label:L('موقعي في ','My location in ')+cn(S.city)}}
+function renderNear(){
+  const b=nearBaseObj(),ab=active();$('#nearTitle').textContent=L('حواليك','Around you');$('#nearSub').textContent=L('مطاعم وأماكن سياحية حوالين ','Restaurants and sights near ')+b.label;
+  $('#nearBase').innerHTML=`<button data-b="me" aria-pressed="${S.base==='me'}">${L('من موقعي','From me')}</button><button data-b="h" aria-pressed="${S.base==='h'}" ${ab?'':'disabled'}>${ab?L('من فندقي','From my hotel'):L('من فندقي (احجز الأول)','From my hotel (book first)')}</button>`;
+  $('#nearType').innerHTML=[['all',L('الكل','All')],['r',L('مطاعم','Restaurants')],['a',L('أماكن سياحية','Sights')]].map(t=>`<button class="fchip" data-nt="${t[0]}" aria-pressed="${S.nearType===t[0]}">${t[1]}</button>`).join('');
+  const ps=PLACES.filter(p=>p.city===b.city&&(S.nearType==='all'||p.t===S.nearType)).map(p=>({...p,d:hav(b,p)})).sort((a,b)=>a.d-b.d);
+  $('#nearList').innerHTML=ps.map(p=>`<div class="card place"><div class="ic">${p.t==='r'?L('أكل','Eat'):L('زيارة','Visit')}</div><div style="flex:1;min-width:0"><b>${esc(pn(p))}</b><div class="note">${travel(p.d)}</div></div><div class="dist">${km(p.d)}</div></div>`).join('')||`<div class="note">${L('مفيش أماكن هنا.','Nothing listed here.')}</div>`;
+}
+
+/* ---------- hotel sheet ---------- */
+function bkKey(){const b=S.bk;return b.date+'|'+b.type+'|'+b.start}
+function whenOf(b){const s=new Date(b.date+'T'+pad(b.start)+':00'),e=new Date(s.getTime()+(b.type==='half'?12:24)*36e5);const loc=S.lang==='ar'?'ar-EG':'en-US';const f=d=>d.toLocaleString(loc,{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});return {s,e,txt:L('من ','From ')+f(s)+L(' إلى ',' to ')+f(e)}}
+function roomPrice(h,type,f,c){const base=type==='half'?half(h):h.price;return Math.round(base*roomInfo(h,f,c).m/10)*10}
+function openHotel(id){
+  const h=hotel(id);S.bk={hid:id,type:'half',date:todayStr(),start:Math.max(6,Math.min(22,Math.ceil((new Date().getHours()+1)/4)*4+2)),room:null,step:'pick',pay:'wallet'};
+  const sh=$('#hotelSheet');sh.hidden=false;sh.scrollTop=0;document.body.style.overflow='hidden';
+  sh.innerHTML=`<div class="sh-in"><div class="sh-head"><button class="btn ghost" id="hsClose">${L('رجوع','Back')}</button><h2>${esc(hn(h))}</h2></div><div class="bar"></div>
+  <div class="stage" style="height:300px"><canvas id="hsCanvas"></canvas><div class="hint">${L('اسحب لتدوير الفندق · الشبابيك المطفية = غرف محجوزة','Drag to rotate · dark windows = booked rooms')}</div></div><div id="hsBody"></div></div>`;
+  if(S.map)S.map.active=false;
+  S.hv=makeViewer($('#hsCanvas'),{cam:[0,Math.max(3,h.fl*.3),Math.max(7,h.fl*.75+4)],look:[0,h.fl*.2,0],fov:42});
+  rebuildHotel();renderHsBody();
+}
+function rebuildHotel(){if(!S.hv||!S.bk)return;const h=hotel(S.bk.hid),v=S.hv;[...v.root.children].forEach(c=>{v.root.remove(c);disposeGroup(c)});v.root.add(buildHotel(h,bkKey()))}
+function closeHotel(){const sh=$('#hotelSheet');sh.hidden=true;sh.innerHTML='';document.body.style.overflow='';if(S.hv){S.hv.dispose();S.hv=null}clearInterval(S.lockT);if(S.lock&&S.bk&&S.bk.step==='lock')S.lock=null;if(S.map){S.map.active=S.tab==='map';S.map.rebuildBuildings();S.map.refreshFree()}S.bk=null;renderTab(S.tab)}
+const DOCS={eg:[['بطاقة الرقم القومي سارية','Valid national ID card']],foreign:[['جواز السفر الأصلي','Original passport'],['تأشيرة أو إقامة سارية','Valid visa or residence permit']],family:[['بطاقات أو شهادات ميلاد لكل الأطفال','IDs or birth certificates for every child'],['إثبات صلة القرابة لو الأسماء مختلفة','Proof of relation if surnames differ']]};
+const ART={};
+function dobMatch(u,start){if(!u)return false;const [y,m,d]=u.dob.split('-').map(Number);for(const yy of[start.getFullYear()-1,start.getFullYear(),start.getFullYear()+1]){const b=new Date(yy,m-1,d);if(Math.abs(b-start)<=3*864e5)return true}return false}
+function renderHsBody(){
+  const h=hotel(S.bk.hid),b=S.bk,key=bkKey(),el=$('#hsBody');const d=hav(me(),h);
+  if(b.step==='done'){const k=b.done;
+    el.innerHTML=`<div class="card ok"><h2 style="color:var(--turq)">${L('تم تأكيد حجزك','Booking confirmed')}</h2><div class="code">${k.code}</div><div>${L('غرفة','Room')} ${nf(k.room)} · ${k.type==='half'?L('نص يوم','Half-day'):L('يوم كامل','Full day')} · ${nf(k.price)} ${L('ج.م','EGP')}</div><div class="note">${esc(k.when)}</div>
+    <div class="qrbox" id="bkQr"></div><div class="note">${L('كود دخول سريع: الموظف يمسحه وتستلم غرفتك في ثواني.','Quick check-in code: staff scan it and you get your room in seconds.')}</div>
+    <div class="note">⭐ +${nf(k.pts)} ${L('نقطة اتضافت لمحفظتك','points added to your wallet')}${k.bday?' · 🎂 '+L('هنجهز لك هدية عيد ميلاد من ANKH STAY','a birthday gift from ANKH STAY awaits you'):''}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn" id="goTrip">${L('افتح رحلتي','Open my trip')}</button><button class="btn ghost" id="hsClose2">${L('إغلاق','Close')}</button></div></div>`;
+    new QRCode($('#bkQr'),{text:'ANKHSTAY|'+k.code+'|'+h.id+'|'+k.room+'|'+(S.user?S.user.name:''),width:170,height:170,colorDark:'#0b0c10',colorLight:'#ffffff'});return}
+  if(b.step==='login'){
+    el.innerHTML=`<div class="card"><h3>${L('كمّل حجزك بحساب سريع','Finish with a quick account')}</h3><div class="note">${L('التصفح كان مجاني. بنطلب حساب بس عشان نأكد الغرفة.','Browsing is free. We only ask for an account to confirm the room.')}</div>
+    <div class="fld"><label for="lgName">${L('الاسم','Name')}</label><input type="text" id="lgName" value="${esc(S.user?S.user.name:'')}" autocomplete="name"></div>
+    <div class="fld"><label for="lgDob">${L('تاريخ الميلاد','Date of birth')}</label><input type="date" id="lgDob" value="${S.user?S.user.dob:'1999-12-12'}"></div>
+    <div class="note">${L('تاريخ ميلادك بنستخدمه عشان نجهز لك مفاجأة لو قرب ميعاده من إقامتك.','We use your birthday to prepare a surprise if it falls near your stay.')}</div>
+    <div style="display:flex;gap:8px"><button class="btn" id="lgGo">${L('إنشاء الحساب والمتابعة','Create account and continue')}</button><button class="btn ghost" id="lgBack">${L('رجوع','Back')}</button></div></div>`;return}
+  if(b.step==='lock'){const r=b.room,price=roomPrice(h,b.type,r.f,r.c),w=whenOf(b),bd=dobMatch(S.user,w.s),pay=Math.max(0,price-S.credit);
+    el.innerHTML=`<div class="card"><div class="note">${L('الغرفة مقفولة لك ومختفية من نتايج البحث لحد ما تدفع','The room is locked for you and hidden from search until you pay')}</div><div class="cd" id="cd">10:00</div>
+    <div>${L('غرفة','Room')} <b>${nf(rno(r.f,r.c))}</b> · ${esc(hn(h))}</div><div class="note">${esc(w.txt)}</div>
+    ${bd?`<div class="card" style="border-color:var(--gold)">🎂 ${L('ميلادك قريب من الإقامة! هنبلغ الفندق يجهز احتفال وهدية باسم ANKH STAY.','Your birthday is near this stay! We will tell the hotel to prepare a celebration and a gift from ANKH STAY.')}</div>`:''}
+    <div class="pay" role="radiogroup">${[['wallet',L('محفظة إلكترونية','E-wallet')],['insta','InstaPay'],['meeza',L('كارت ميزة','Meeza card')],['arr',L('الدفع عند الوصول بعربون رمزي ٥٠ ج.م','Pay on arrival with a symbolic 50 EGP deposit')]].map(p=>`<label><input type="radio" name="pay" value="${p[0]}" ${b.pay===p[0]?'checked':''}>${p[1]}</label>`).join('')}</div>
+    <div class="price"><b>${nf(b.pay==='arr'?50:pay)} ${L('ج.م','EGP')}</b><span>${b.pay==='arr'?L('عربون الآن، والباقي عند الوصول','deposit now, the rest on arrival'):L('السعر النهائي، مفيش رسوم زيادة','final price, no extra fees')}</span>${S.credit?`<span>${L('رصيد النقاط مخصوم','points credit applied')}: ${nf(S.credit)}</span>`:''}</div>
+    <div style="display:flex;gap:8px"><button class="btn" id="payGo">${L('ادفع وأكّد','Pay & confirm')}</button><button class="btn ghost" id="lockCancel">${L('إلغاء القفل','Release lock')}</button></div></div>`;tickLock();return}
+  const floors=[];for(let f=h.fl-1;f>=0;f--){let cells='';for(let c=0;c<h.cols;c++){const bk=isBooked(h,f,c,key),ri=roomInfo(h,f,c),sel=b.room&&b.room.f===f&&b.room.c===c;
+      cells+=`<button class="room ${bk?'booked':''} ${sel?'sel':''}" data-r="${f}-${c}" data-bk="${L('محجوز','Booked')}" ${bk?'disabled aria-label="'+L('غرفة محجوزة','Booked room')+'"':''}>${nf(rno(f,c))}<small>${ri.t}</small></button>`}
+    floors.push(`<div class="floor"><div class="fn">${L('دور','Floor')} ${nf(f+1)}</div><div class="rooms" style="--c:${h.cols}">${cells}</div></div>`)}
+  const w=whenOf(b),rp=b.room?roomPrice(h,b.type,b.room.f,b.room.c):0;
+  const times=[6,10,14,18,22].map(t=>`<button data-st="${t}" aria-pressed="${b.start===t}">${pad(t)}:00</button>`).join('');
+  const fin=b.type==='half'?half(h):h.price,base=Math.round(fin/1.3);
+  const docs=(DOCS[S.guest]||[]).concat(S.guest==='eg'?[]:[]);
+  el.innerHTML=`<div class="note">${esc(cn(h.city))} · ${'★'.repeat(h.st)} · ${L('تقييم','Rating')} ${nf(h.rate)} · ${L('بعيد عنك','from you')} ${km(d)} · ${nf(freeNow(h))} ${L('غرفة فاضية دلوقتي','rooms free now')}</div>
+  <div class="tags">${h.f.map(f=>`<span class="tag">${esc(fl(f))}</span>`).join('')}</div>
+  <div class="seg"><button data-ty="half" aria-pressed="${b.type==='half'}">${L('نص يوم','Half-day')}<small>${nf(half(h))} ${L('ج.م · ١٢ ساعة','EGP · 12h')}</small></button><button data-ty="full" aria-pressed="${b.type==='full'}">${L('يوم كامل','Full day')}<small>${nf(h.price)} ${L('ج.م · ٢٤ ساعة','EGP · 24h')}</small></button></div>
+  <details><summary>${L('السعر الصافي الشفاف: السعر اللي بتشوفه هو اللي بتدفعه','Transparent net price: what you see is what you pay')}</summary><div style="padding-top:8px" class="note">${L('سعر الغرفة','Room')} ${nf(base)} + ${L('ضرايب وخدمة','taxes & service')} ${nf(fin-base)} = <b>${nf(fin)} ${L('ج.م','EGP')}</b> ${L('(أرقام توضيحية)','(illustrative figures)')}</div></details>
+  <div class="fld"><label for="hsDate">${L('تاريخ الوصول','Arrival date')}</label><input type="date" id="hsDate" value="${b.date}" min="${todayStr()}"></div>
+  <div class="fld"><label>${L('ساعة الدخول','Check-in hour')}</label><div class="times">${times}</div></div><div class="note">${esc(w.txt)}</div>
+  <h3>${L('المستندات المطلوبة قبل الحجز','Documents required before you book')}</h3>
+  <div class="chips">${[['eg',L('مصري','Egyptian')],['foreign',L('أجنبي','Foreign guest')],['family',L('عائلة','Family')]].map(g=>`<button class="fchip" data-g="${g[0]}" aria-pressed="${S.guest===g[0]}">${g[1]}</button>`).join('')}</div>
+  <div class="card"><ul style="margin:0;padding-inline-start:20px">${docs.map(x=>`<li>${esc(L(x[0],x[1]))}</li>`).join('')}</ul><div class="note">${L('الشروط دي توضيحية والفندق هو اللي يحدد شروطه النهائية. بنعرضها قبل الحجز عشان متترفضش عند الاستقبال.','These rules are illustrative and the hotel sets its own final terms. We show them before booking so you are not turned away at reception.')}</div></div>
+  <h3>${L('اختار غرفتك','Choose your room')}</h3><div class="legend"><span><i></i>${L('متاحة','Free')}</span><span><i class="b"></i>${L('محجوزة (باهتة)','Booked (faded)')}</span><span><i class="s"></i>${L('اختيارك','Yours')}</span></div>
+  <div style="display:flex;flex-direction:column;gap:8px">${floors.join('')}</div>
+  ${(()=>{const ps=S.photos.filter(p=>p.hid===h.id);return `<h3>${L('ذكريات نزلاء حقيقية','Real guest memories')}</h3>`+(ps.length?`<div class="gal">${ps.slice(0,4).map(p=>`<figure class="ph"><img src="${p.img}" alt=""><figcaption class="cap"><span class="vf">✓ ${L('نزيل موثق','Verified stay')}</span><span>${esc(p.cap)}</span></figcaption></figure>`).join('')}</div>`:`<div class="card"><div class="note">${L('لسه مفيش صور من نزلاء الفندق ده. أول الصور هتظهر هنا بعد أول إقامة موثقة.','No guest photos for this hotel yet. The first ones appear here after a verified stay.')}</div></div>`)})()}
+  <div class="sum"><div><div class="note">${b.room?L('غرفة ','Room ')+nf(rno(b.room.f,b.room.c)):L('اختار غرفة','Pick a room')}</div><b>${b.room?nf(rp)+' '+L('ج.م','EGP'):'—'}</b> <span class="note">${L('شامل الضرايب','all taxes in')}</span></div><button class="btn" id="goLock" ${b.room?'':'disabled'}>${L('احجز الغرفة','Reserve room')}</button></div>`;
+}
+function startLock(){
+  const b=S.bk,w=whenOf(b);S.lock={hid:b.hid,fl:b.room.f,c:b.room.c,s:w.s.getTime(),e:w.e.getTime(),exp:Date.now()+600000};b.step='lock';rebuildHotel();renderHsBody()}
+function tickLock(){clearInterval(S.lockT);const f=()=>{if(!S.lock||!S.bk||S.bk.step!=='lock'){clearInterval(S.lockT);return}const r=S.lock.exp-Date.now();const el=$('#cd');if(!el)return;if(r<=0){clearInterval(S.lockT);S.lock=null;S.bk.step='pick';S.bk.room=null;rebuildHotel();renderHsBody();toast(L('انتهت مهلة القفل واتحررت الغرفة','Lock expired, the room was released'));return}el.textContent=pad(Math.floor(r/60000))+':'+pad(Math.floor(r/1000)%60)};f();S.lockT=setInterval(f,1000)}
+function confirmBooking(){
+  const h=hotel(S.bk.hid),b=S.bk,w=whenOf(b),r=b.room,price=roomPrice(h,b.type,r.f,r.c),code='ANK-'+hash(h.id+Date.now()).toString(36).toUpperCase().slice(0,6);
+  const used=Math.min(S.credit,price);S.credit-=used;const pts=Math.floor(price/10);S.points+=pts;
+  const bk={code,hid:h.id,fl:r.f,c:r.c,room:rno(r.f,r.c),type:b.type,s:w.s.getTime(),e:w.e.getTime(),when:w.txt,price:price-used,status:'booked',pts,bday:dobMatch(S.user,w.s)};
+  S.bookings.push(bk);S.lock=null;clearInterval(S.lockT);b.done=bk;b.step='done';rebuildHotel();renderHsBody();$('#hotelSheet').scrollTop=0;
+  addNote(L('تم تأكيد حجزك في ','Booking confirmed at ')+hn(h),L('كود الحجز ','Booking code ')+code+L('. هنفكرك قبل الميعاد.','. We will remind you before check-in.'));
+  if(bk.bday)setTimeout(()=>addNote(L('🎂 هدية عيد ميلاد','🎂 Birthday gift'),L('بلّغنا ','We told ')+hn(h)+L(' يجهز احتفال وهدية باسم ANKH STAY.',' to prepare a celebration and a gift from ANKH STAY.')),1500);
+  const near=PLACES.filter(p=>p.city===h.city).map(p=>({...p,d:hav(h,p)})).sort((a,b)=>a.d-b.d),rr=near.find(p=>p.t==='r'),aa=near.find(p=>p.t==='a');
+  setTimeout(()=>addNote(L('قريب من فندقك','Near your hotel'),(rr?L('أقرب مطعم: ','Nearest restaurant: ')+pn(rr)+' ('+km(rr.d)+'). ':'')+(aa?L('أقرب مكان سياحي: ','Nearest sight: ')+pn(aa)+' ('+km(aa.d)+').':'')),3200);
+}
+
+/* ---------- indoor map & route ---------- */
+function indoorSVG(h,fi,bk){
+  const W=360,Hh=250;let s=`<svg viewBox="0 0 ${W} ${Hh}" class="plan" role="img" aria-label="${L('خريطة الفندق','Hotel plan')}"><rect class="pw" x="16" y="16" width="328" height="218" rx="10"/>`;
+  const T=(x,y,t,c='')=>`<text x="${x}" y="${y}" class="${c}">${esc(t)}</text>`;
+  const ex=(x,y,w=30)=>`<rect class="pe" x="${x-w/2}" y="${y-7}" width="${w}" height="14" rx="3"/><text x="${x}" y="${y+2.6}" class="pt" style="fill:#04140c;font-weight:700;font-size:7px">EXIT</text>`;
+  const mine=bk&&bk.hid===h.id?bk:null;let path='';
+  if(fi===0){
+    s+=`<rect class="pf" x="22" y="130" width="130" height="98" rx="6"/>${T(87,182,L('الاستقبال والردهة','Lobby & reception'))}<rect class="pb" x="34" y="196" width="46" height="16" rx="3"/>${T(57,207,L('مكتب الاستقبال','Desk'))}
+    <rect class="pf" x="22" y="22" width="130" height="100" rx="6"/>${T(87,76,L('المطعم','Restaurant'))}
+    <rect class="pb" x="160" y="96" width="30" height="54" rx="4"/><rect class="pb" x="196" y="96" width="30" height="54" rx="4"/>${T(175,126,L('مصعد','Lift'))}${T(211,126,L('مصعد','Lift'))}
+    <rect class="pf" x="234" y="96" width="30" height="54" rx="4"/><path d="M236 144h26M236 136h26M236 128h26M236 120h26M236 112h26M236 104h26" stroke="var(--muted)"/>${T(249,164,L('سلم','Stairs'))}
+    ${h.f.includes('pool')?`<rect class="pb" x="206" y="26" width="132" height="62" rx="8"/>${T(272,60,L('حمام السباحة','Pool'))}`:`<rect class="pf" x="206" y="26" width="132" height="62" rx="8"/>${T(272,60,L('ركن جلوس','Lounge'))}`}
+    <rect class="pf" x="272" y="158" width="66" height="64" rx="6"/>${T(305,194,L('دورات مياه','WC'))}${ex(80,234)}${ex(22,126)}${ex(338,126)}`;
+    if(mine)path='80,226 80,168 175,168 175,150';
+  }else{
+    const f=fi-1;s+=`<rect class="pf" x="22" y="100" width="316" height="50"/>${T(200,128,L('الممر','Corridor'))}
+    <rect class="pb" x="50" y="106" width="28" height="38" rx="3"/><rect class="pb" x="82" y="106" width="28" height="38" rx="3"/><text x="64" y="128" style="font-size:7.5px">${L('مصعد','Lift')}</text><text x="96" y="128" style="font-size:7.5px">${L('مصعد','Lift')}</text>
+    <rect class="pf" x="288" y="106" width="30" height="38" rx="3"/><path d="M291 140h24M291 132h24M291 124h24M291 116h24M291 110h24" stroke="var(--muted)"/>${ex(35,125,24)}${ex(329,125,24)}`;
+    const top=Math.ceil(h.cols/2),span=164,cw=span/Math.max(top,h.cols-top)-6;
+    for(let c=0;c<h.cols;c++){const isTop=c<top,i=isTop?c:c-top,n=isTop?top:h.cols-top,x=116+i*(span/Math.max(n,1))+(span/Math.max(n,1)-cw)/2,y=isTop?30:160,mineR=mine&&mine.fl===f&&mine.c===c,bkd=isBooked(h,f,c,defKey());
+      s+=`<rect class="${mineR?'pg':bkd?'pf':'pb'}" x="${x}" y="${y}" width="${cw}" height="62" rx="6" ${bkd&&!mineR?'style="opacity:.45"':''}/><text class="${mineR?'pt':''}" x="${x+cw/2}" y="${y+34}">${nf(rno(f,c))}</text>`;
+      if(mineR){const cx=x+cw/2;path=`96,125 ${cx},125 ${cx},${isTop?96:154}`}}
+  }
+  if(path)s+=`<polyline class="pp" points="${path}"/>`;
+  return s+'</svg>';
+}
+function openIndoor(){
+  const bk=active();const h=hotel((bk||{}).hid||(S.sel||'h1'));if(S.floor==null)S.floor=bk&&bk.hid===h.id?bk.fl+1:0;S.floor=Math.min(S.floor,h.fl);
+  const tabs=Array.from({length:h.fl+1},(_,i)=>`<button class="fchip" data-fl="${i}" aria-pressed="${S.floor===i}">${i===0?L('أرضي','G'):nf(i)}</button>`).join('');
+  mini(`<div class="sec-t"><h2>${L('خريطة ','Plan: ')}${esc(hn(h))}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div>
+  <div class="chips" style="margin-block:10px">${tabs}</div>${indoorSVG(h,S.floor,bk)}
+  <div class="legend" style="margin-top:8px"><span><i class="s"></i>${L('غرفتك + المسار','Your room + path')}</span><span><i></i>${L('مصاعد ومرافق','Lifts & facilities')}</span><span style="color:var(--good)">■ ${L('مخارج الطوارئ','Emergency exits')}</span></div>`);
+}
+function openRoute(){
+  const bk=active();if(!bk)return;const h=hotel(bk.hid),d=hav(me(),h);
+  mini(`<div class="sec-t"><h2>${L('الطريق للفندق','Route to the hotel')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div>
+  <svg viewBox="0 0 360 240" class="plan" style="margin-top:10px"><g stroke="var(--line)">${[40,80,120,160,200].map(y=>`<path d="M0 ${y}H360"/>`).join('')}${[60,120,180,240,300].map(x=>`<path d="M${x} 0V240"/>`).join('')}</g>
+  <path class="pp" d="M50 196C130 210 150 60 310 48"/><circle cx="50" cy="196" r="9" class="pg"/><text x="50" y="219">${L('أنت','You')}</text><rect x="296" y="30" width="30" height="30" rx="5" class="pb"/><text x="311" y="76">${esc(hn(h))}</text></svg>
+  <div class="price" style="margin-top:8px"><b>${km(d)}</b><span>${travel(d)}</span></div>
+  <ol style="padding-inline-start:20px;margin:6px 0"><li>${L('اتحرك من '+cn(S.city),'Start from '+cn(S.city))}</li><li>${L('اتبع الخط الدهبي على الخريطة','Follow the gold line')}</li><li>${L('اعرض كود QR عند الاستقبال','Show your QR at reception')}</li></ol>
+  <button class="btn" id="rideBtn" style="width:100%">${L('اطلب مشوار للوجهة','Request a ride to the exact spot')}</button>`);
+}
+function openRide(){const bk=active(),h=hotel(bk.hid),d=hav(me(),h);
+  mini(`<div class="sec-t"><h2>${L('اطلب مشوار','Request a ride')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div><div class="note">${L('الوجهة متحددة تلقائي: ','Destination set automatically: ')}${esc(hn(h))}</div>
+  <div class="cards" style="margin-top:10px">${[[L('تاكسي','Taxi'),1.0],[L('سيارة مشتركة','Shared car'),.7],[L('سيارة بسواق خاص','Private driver'),1.8]].map(r=>`<div class="card"><div class="row"><b>${r[0]}</b><b style="color:var(--gold)">${nf(Math.round((15+d*6)*r[1]))} ${L('ج.م','EGP')}</b></div><button class="btn sm" data-ride="${r[0]}">${L('اطلب','Request')}</button></div>`).join('')}</div>`)}
+
+/* ---------- my trip ---------- */
+const ICONS={route:'M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17c6 0 2-8 8-8h2',rchat:'M4 5h16v11H9l-5 4z',arrive:'M5 12l4.5 4.5L19 7',indoor:'M4 4h16v16H4zM4 12h9M13 4v8M13 16v4',rooms:'M4 18h16M6 18v-6a6 6 0 0 1 12 0v6M12 6V4',meet:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',translate:'M4 5h8M8 3v2M5 9c1.5 3 4 5 7 6M11 9c-1 3-3 5-6 6M13 20l4-9 4 9M14.5 17h5',guide:'M6 21V4M6 4h11l-2 4 2 4H6',wallet:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',sos:'M12 8v5M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',cancel:'M6 6l12 12M18 6L6 18',checkout:'M9 4H5v16h4M16 8l4 4-4 4M20 12H9'};
+const ic=n=>`<svg viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
+function renderTrip(){
+  const b=active(),el=$('#tripBody');
+  if(!b){el.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px"><div><h1 class="hd">${L('رحلتي','My trip')}</h1><div class="h-sub">${L('كل مراحل إقامتك في مكان واحد','Every stage of your stay in one place')}</div></div>
+    <div class="card"><b>${L('لسه معندكش حجز','No booking yet')}</b><div class="note">${L('ابدأ من الخريطة، اختار فندق، واحجز غرفتك. بعدها هتلاقي هنا:','Start from the map, pick a hotel and book. Then you will find here:')}</div>
+    <ol style="padding-inline-start:20px;margin:0;font-size:13px;color:var(--muted)"><li>${L('كود QR للدخول والطريق للفندق وشات مشفر مع الاستقبال','QR check-in, route and encrypted chat with reception')}</li><li>${L('خريطة الفندق من جوه وخدمات الغرف','Indoor hotel map and room services')}</li><li>${L('مواعيدك المهمة وترجمة بالكاميرا ومرشد سياحي وزر SOS','Meetings, camera translation, a guide and SOS')}</li><li>${L('تسجيل مغادرة سريع وصور تذكارية ونقاط','Quick checkout, memory photos and points')}</li></ol>
+    <button class="btn" data-t="map">${L('ابدأ من الخريطة','Start from the map')}</button></div></div>`;return}
+  const h=hotel(b.hid),idx=b.status==='in'?2:b.status==='out'?3:0,st=[L('تم الحجز','Booked'),L('الطريق','On the way'),L('إقامة','Checked in'),L('مغادرة','Checked out')];
+  const T=(a,g,tt,sub,cls='')=>`<button class="tile ${cls}" data-act="${a}"><span class="g">${g}</span><b>${tt}</b><span>${sub}</span></button>`;
+  el.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px"><div><h1 class="hd">${L('رحلتي','My trip')}</h1><div class="h-sub">${esc(hn(h))} · ${L('غرفة','Room')} ${nf(b.room)}</div></div>
+  <div class="steps">${st.map((s,i)=>`<div class="${i<=idx?'on':''}">${s}</div>`).join('')}</div>
+  <div class="card ok"><div class="qrbox" id="tripQr"></div><div class="code">${b.code}</div><div class="note">${esc(b.when)}</div><div class="note">${b.status==='in'?L('أنت مسجّل دخول','You are checked in'):L('اعرض الكود عند الاستقبال','Show this code at reception')}</div></div>
+  <div class="hub">
+  ${b.status==='booked'?T('route',ic('route'),L('الطريق للفندق','Route'),L('خريطة وطلب مشوار','Map and ride')):''}
+  ${T('rchat',ic('rchat'),L('شات الاستقبال','Reception chat'),L('مشفّر، رقمك مخفي','Encrypted, number hidden'))}
+  ${b.status==='booked'?T('arrive',ic('arrive'),L('وصلت الفندق','I arrived'),L('الموظف يمسح الكود','Staff scan your QR')):''}
+  ${T('indoor',ic('indoor'),L('خريطة الفندق','Hotel map'),L('مصاعد، مطعم، مخارج','Lifts, dining, exits'))}
+  ${T('rooms',ic('rooms'),L('خدمات الغرفة','Room services'),L('نظافة، مناشف، صيانة','Cleaning, towels, repair'))}
+  ${T('meet',ic('meet'),L('مواعيدي','My meetings'),L('تنبيهات قبل الميعاد','Alerts before they start'))}
+  ${T('translate',ic('translate'),L('ترجمة بالكاميرا','Camera translate'),L('لوحات وقوائم طعام','Signs and menus'))}
+  ${T('guide',ic('guide'),L('مرشد سياحي','Tour guide'),L('معتمد ومرافق','Certified companion'))}
+  ${T('wallet',ic('wallet'),L('نقاطي','My points'),nf(S.points)+L(' نقطة',' pts'))}
+  ${T('sos',ic('sos'),L('SOS','SOS'),L('دعم بشري فوري','Instant human support'),'sos')}
+  ${b.status==='booked'?T('cancel',ic('cancel'),L('إلغاء الحجز','Cancel'),L('إلغاء عادل','Fair cancellation')):''}
+  ${b.status==='in'?T('checkout',ic('checkout'),L('تسجيل المغادرة','Quick check-out'),L('وارفع صورك واكسب نقاط','Upload photos, earn points')):''}</div>
+  ${S.reqs.length?`<div class="card"><b>${L('طلبات الغرفة','Room requests')}</b>${S.reqs.map(r=>`<div class="note">${esc(r.t)} · ${r.s}</div>`).join('')}</div>`:''}
+  ${S.meets.length?`<div class="card"><b>${L('مواعيدي','My meetings')}</b>${S.meets.map(r=>`<div class="note">${esc(r.t)} · ${r.at.toLocaleTimeString(S.lang==='ar'?'ar-EG':'en-US',{hour:'numeric',minute:'2-digit'})}</div>`).join('')}</div>`:''}
+  </div>`;
+  new QRCode($('#tripQr'),{text:'ANKHSTAY|'+b.code+'|'+h.id+'|'+b.room,width:150,height:150,colorDark:'#0b0c10',colorLight:'#ffffff'});
+}
+function mini(html){$('#miniPanel').innerHTML=html;$('#miniSheet').hidden=false}
+function closeMini(){$('#miniSheet').hidden=true}
+const ACT={
+ route:openRoute,indoor:openIndoor,
+ rchat(){const b=active(),h=hotel(b.hid);if(!S.rchat.length)S.rchat.push({r:'b',t:L('أهلًا بيك في '+hn(h)+'. أنا من الاستقبال، تحب أساعدك في إيه؟','Welcome to '+hn(h)+'. This is reception, how can I help?')});
+  const draw=()=>$('#rcBox').innerHTML=S.rchat.map(m=>`<div class="msg ${m.r==='u'?'u':'b'}">${esc(m.t)}</div>`).join('');
+  mini(`<div class="sec-t"><h2>${L('شات الاستقبال','Reception chat')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div><div class="note">🔒 ${L('المحادثة مشفرة ورقم موبايلك مش ظاهر للفندق','Encrypted chat. Your phone number is not shown to the hotel.')}</div><div class="chat" id="rcBox" style="margin-block:10px"></div>
+  <form class="cform" id="rcForm"><input type="text" id="rcIn" autocomplete="off" placeholder="${L('اكتب رسالتك','Type your message')}"><button class="btn">${L('إرسال','Send')}</button></form>`);draw();
+  $('#rcForm').onsubmit=e=>{e.preventDefault();const v=$('#rcIn').value.trim();if(!v)return;$('#rcIn').value='';S.rchat.push({r:'u',t:v});draw();setTimeout(()=>{S.rchat.push({r:'b',t:L('تمام، استلمنا رسالتك وهنرد عليك خلال دقايق.','Got it, we will reply within minutes.')});if($('#rcBox')){draw();$('#rcBox').scrollTop=1e5}},1200)}},
+ arrive(){const b=active();b.status='in';closeMini();addNote(L('اتسجّل دخولك','Checked in'),L('الموظف مسح الكود واستلمت غرفة ','Staff scanned your code. Room ')+nf(b.room)+L(' في ثواني.',' is ready.'));renderTrip()},
+ rooms(){const T=[['clean',L('نظافة الغرفة','Housekeeping')],['towel',L('مناشف إضافية','Extra towels')],['fix',L('صيانة','Maintenance')],['food',L('وجبة خفيفة','Light meal')]];
+  mini(`<div class="sec-t"><h2>${L('خدمات الغرفة','Room services')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div><div class="note">${L('الطلب بيوصل لشاشة الفندق فورًا','Requests reach the hotel screen instantly')}</div><div class="cards" style="margin-top:10px">${T.map(t=>`<button class="btn ghost" data-req="${esc(t[1])}">${t[1]}</button>`).join('')}</div>`)},
+ meet(){mini(`<div class="sec-t"><h2>${L('مساعد المواعيد','Meeting assistant')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div>
+  <div class="fld"><label for="mtT">${L('اسم الميعاد أو الرحلة','Meeting or trip name')}</label><input type="text" id="mtT" value="${L('اجتماع مهم','Important meeting')}"></div>
+  <div class="fld" style="margin-top:8px"><label for="mtM">${L('يبدأ بعد كام دقيقة؟','Starts in how many minutes?')}</label><input type="number" id="mtM" value="60" min="1"></div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="mtGo">${L('ضيف وفكّرني','Add & remind me')}</button><button class="btn ghost" id="mtDemo">${L('جرّب بعد ٥ ثواني','Demo in 5 seconds')}</button></div>`)},
+ translate(){mini(`<div class="sec-t"><h2>${L('ترجمة بالكاميرا','Camera translation')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div>
+  <div class="note">${L('صوّر لوحة أو قائمة طعام وهنترجمها.','Photograph a sign or a menu and we translate it.')}</div>
+  <div class="fld" style="margin-block:10px"><input type="file" id="trFile" accept="image/*" capture="environment"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="trGo">${L('ترجم الصورة','Translate photo')}</button><button class="btn ghost" id="trDemo">${L('جرّب بصورة نموذجية','Try a sample image')}</button></div><div class="chat" id="trOut" style="margin-top:12px;min-height:80px" aria-live="polite"></div>`)},
+ guide(){const G=[['أحمد سامي','Ahmed Sami',L('إنجليزي وفرنساوي · آثار فرعونية','English & French · Pharaonic sites'),600],['منى الشريف','Mona El-Sherif',L('عربي وإنجليزي · القاهرة التاريخية','Arabic & English · Historic Cairo'),550],['كريم نبيل','Karim Nabil',L('ألماني وإنجليزي · رحلات النيل','German & English · Nile trips'),700]];
+  mini(`<div class="sec-t"><h2>${L('احجز مرشد سياحي','Book a tour guide')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div><div class="note">${L('أسماء نموذجية للعرض','Sample names for demo')}</div><div class="cards" style="margin-top:10px">${G.map((g,i)=>`<div class="card"><div class="row"><b>${esc(L(g[0],g[1]))}</b><b style="color:var(--gold)">${nf(g[3])} ${L('ج.م/نص يوم','EGP/half-day')}</b></div><div class="note">${g[2]}</div><button class="btn sm" data-guide="${i}">${S.guide===i?L('تم الحجز','Booked'):L('احجز','Book')}</button></div>`).join('')}</div>`);
+  S.gl=G},
+ wallet(){mini(`<div class="sec-t"><h2>${L('محفظة النقاط','Points wallet')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div><div class="cd" style="margin-block:8px">${nf(S.points)} ★</div>
+  <div class="note">${L('كل ١٠ جنيه = نقطة. ١٠٠ نقطة إضافية لكل صور تذكارية بترفعها بعد الإقامة. ٥٠٠ نقطة = خصم ٥٠ ج.م.','Every 10 EGP = 1 point. +50 points per memory photo. 500 points = 50 EGP off.')}</div>
+  <div class="note" style="margin-block:6px">${L('رصيد الخصم الحالي: ','Current credit: ')}${nf(S.credit)} ${L('ج.م','EGP')}</div><button class="btn" id="redeem" ${S.points>=500?'':'disabled'}>${L('استبدل ٥٠٠ نقطة بخصم ٥٠ ج.م','Redeem 500 pts for 50 EGP off')}</button>`)},
+ sos(){const b=active(),h=hotel(b.hid),alt=sorted(h).find(x=>x.id!==h.id);
+  mini(`<div class="sec-t"><h2 style="color:var(--danger)">SOS</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div><div class="note">${L('هنوصلك بفريق دعم بشري فورًا.','We connect you to a human support agent right away.')}</div>
+  <button class="btn red" id="sosGo" style="width:100%;margin-block:10px">${L('اتصل بالدعم الآن','Contact support now')}</button><div id="sosOut"></div>
+  <div class="card"><b>${L('نقلك لفندق مجاور لو حصل تقصير','Move you to a nearby hotel if the hotel fails you')}</b>${alt?`<div class="note">${esc(hn(alt))} · ${km(alt.d)} · ${nf(half(alt))} ${L('ج.م نص يوم','EGP half-day')}</div><button class="btn sm" data-open="${alt.id}">${L('شوف الفندق','View hotel')}</button>`:''}</div>
+  <div class="note" style="margin-top:8px">${L('أرقام الطوارئ في مصر: شرطة ١٢٢ · إسعاف ١٢٣ · شرطة السياحة ١٢٦','Egypt emergency numbers: police 122 · ambulance 123 · tourist police 126')}</div>`)},
+ cancel(){const b=active(),hrs=(b.s-Date.now())/36e5,pct=hrs>24?100:hrs>6?50:0;
+  mini(`<div class="sec-t"><h2>${L('إلغاء عادل','Fair cancellation')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div>
+  <div class="note">${L('أكتر من ٢٤ ساعة قبل الدخول: استرداد كامل. من ٦ لـ ٢٤ ساعة: ٥٠٪. أقل من ٦ ساعات: بنعرض غرفتك فورًا على اللي قريبين ولو اتحجزت بتسترد كامل.','More than 24h ahead: full refund. 6 to 24h: 50%. Under 6h: we re-list your room instantly to nearby users and refund you fully if it is rebooked.')}</div>
+  <div class="price" style="margin-block:10px"><b>${nf(pct)}%</b><span>${L('استرداد دلوقتي','refund now')}</span></div><button class="btn red" id="cancelGo">${L('أكّد الإلغاء','Confirm cancellation')}</button>`)},
+ checkout(){const b=active();b.status='out';closeMini();if(S.map){S.map.rebuildBuildings();S.map.refreshFree()}
+  addNote(L('تم تسجيل المغادرة','Checked out'),L('الغرفة ','Room ')+nf(b.room)+L(' بقت شاغرة ومتاحة للنزلاء فورًا.',' is vacant and bookable again.'));S.upHid=b.hid;renderTrip();setTimeout(openUpload,600)}
+};
+
+/* ---------- gallery ---------- */
+const svg=s=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">${s}</svg>`);
+const PK='ankhstay.photos.v1',LK='ankhstay.likes.v1';
+const SEED=[]; /* real photos added by the team: {id,img,cap,city,at,base,credit} */
+let LIKES={};try{LIKES=JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){}
+function loadPhotos(){let r=[];try{r=JSON.parse(localStorage.getItem(PK)||'[]');if(!Array.isArray(r))r=[]}catch(e){}return SEED.map(p=>({...p,seed:true})).concat(r)}
+function savePhotos(){try{localStorage.setItem(PK,JSON.stringify(S.photos.filter(p=>!p.seed)));localStorage.setItem(LK,JSON.stringify(LIKES))}catch(e){toast(L('مساحة التخزين امتلأت، احذف صورة قديمة','Storage is full, delete an older photo'))}}
+S.photos=loadPhotos();
+const likeCount=p=>(p.base||0)+(LIKES[p.id]?1:0);
+function shrink(file,max=1000){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};im.src=url})}
+function photoCard(p,top){
+  const h=p.hid?hotel(p.hid):null,d=new Date(p.at).toLocaleDateString(S.lang==='ar'?'ar-EG':'en-US',{day:'numeric',month:'long',year:'numeric'});
+  return `<figure class="ph ${top?'top':''}">${top?`<span class="ribbon" style="margin:10px">${L('من الأكثر تأثيرًا','Most moving')}</span>`:''}<img src="${p.img}" alt="${esc(p.cap)}"><figcaption class="cap"><div>${esc(p.cap)}</div><div class="note">${esc(cn(p.city))} · ${d}</div>${h?`<span class="vf">✓ ${L('نزيل موثق في ','Verified stay at ')}${esc(hn(h))}</span>`:`<span class="note">${p.seed?L('من ألبوم المشروع','From the project album'):L('صورة مستخدم','User photo')}</span>`}
+  ${p.credit?`<span class="note">${esc(p.credit)}</span>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="like" data-like="${p.id}" aria-pressed="${!!LIKES[p.id]}">${LIKES[p.id]?L('أثّرت فيا','Moved me'):L('أثّرت فيك؟','Moved you?')} · ${nf(likeCount(p))}</button>${p.seed?'':`<button class="like" data-del="${p.id}">${L('حذف','Delete')}</button>`}</div></figcaption></figure>`}
+const emptySlot=()=>`<div class="ph empty"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="var(--gold)" stroke-width="1" stroke-linecap="round"><ellipse cx="12" cy="7" rx="4" ry="5"/><path d="M12 12v11M6 16h12"/></svg><b>${L('مكان لأجمل ذكرى في مصر','A place for your finest memory of Egypt')}</b><span class="note">${L('ارفع صورة حقيقية من رحلتك وهتظهر هنا.','Upload a real photo from your trip and it appears here.')}</span><button class="btn sm" data-up>${L('ارفع صورة','Upload a photo')}</button></div>`;
+function renderGal(){
+  $('#galH').textContent=L('ذكريات ANKH STAY','ANKH STAY Memories');$('#galSub').textContent=L('صور حقيقية بيرفعها النزلاء من فنادقهم ومن معالم مصر. الصورتين الأكتر تأثيرًا في الأول.','Real photos guests share from their hotels and Egypt\'s landmarks. The two most moving come first.');
+  $('#wallet').innerHTML=`<div class="row"><div><b>${L('محفظة النقاط','Points wallet')}</b><div class="note">${L('كل صورة مربوطة بإقامتك بتكسبك ٥٠ نقطة','Every photo linked to your stay earns 50 points')}</div></div><div class="cd">${nf(S.points)} ★</div></div>`;
+  const s=[...S.photos].sort((a,b)=>likeCount(b)-likeCount(a)||b.at-a.at),top=s.slice(0,2);
+  $('#galTop').innerHTML=top.map(p=>photoCard(p,true)).join('')+(top.length<2?emptySlot():'')+(top.length<1?emptySlot():'');
+  $('#galAll').innerHTML=s.slice(2).map(p=>photoCard(p,false)).join('');$('#galAllH').textContent=L('كل الذكريات','All memories');$('#upBtn').textContent=L('ارفع صورك','Upload yours');
+  $('#galNote').textContent=L('الصور بتتحفظ على جهازك. بعد الإقامة بتظهر بعلامة نزيل موثق وبتتربط بالفندق.','Photos are saved on your device. After a stay they carry a Verified Stay badge and link to the hotel.');
+}
+function openUpload(){
+  const stays=[...new Set(S.bookings.map(b=>b.hid))];
+  mini(`<div class="sec-t"><h2>${L('ارفع ذكرياتك','Share your memories')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div>
+  <div style="display:flex;flex-direction:column;gap:14px;margin-top:14px"><div class="fld"><label for="upF">${L('الصور (لحد ٦): تفصيلة في الفندق أو مكان أثّر فيك','Photos (up to 6): a hotel detail or a place that moved you')}</label><input type="file" id="upF" accept="image/*" multiple></div>
+  <div class="fld"><label for="upCap">${L('جملة تذكارية أو نصيحة للمسافرين','A memory line or tip for travellers')}</label><input type="text" id="upCap" maxlength="80"></div>
+  <div class="fld"><label for="upCity">${L('المحافظة','City')}</label><select id="upCity">${Object.keys(CITY).map(k=>`<option value="${k}" ${k===S.city?'selected':''}>${cn(k)}</option>`).join('')}</select></div>
+  <div class="fld"><label for="upHid">${L('اربطها بإقامتك (نزيل موثق)','Link to your stay (Verified Stay)')}</label><select id="upHid"><option value="">${L('بدون ربط','No link')}</option>${stays.map(id=>`<option value="${id}" ${id===S.upHid?'selected':''}>${esc(hn(hotel(id)))}</option>`).join('')}</select></div>
+  <button class="btn" id="upSave">${L('نشر','Publish')}</button></div>`);
+}
+async function saveUploads(){
+  const files=[...($('#upF').files||[])].slice(0,6);if(!files.length){toast(L('اختار صورة الأول','Choose a photo first'));return}
+  const cap=$('#upCap').value.trim()||L('لحظة من رحلتي','A moment from my trip'),city=$('#upCity').value,hid=$('#upHid').value||null;let n=0;
+  toast(L('جاري تجهيز الصور…','Preparing photos…'));
+  for(const f of files){try{const img=await shrink(f);S.photos.push({id:'u'+Date.now()+'-'+n,img,cap,city,hid,at:Date.now(),base:0});n++}catch(e){}}
+  if(!n){toast(L('تعذر قراءة الصورة','Could not read the photo'));return}
+  if(hid)S.points+=50*n;savePhotos();closeMini();renderGal();toast(L('تم نشر ','Published ')+nf(n)+L(' صورة',' photo(s)')+(hid?L(' وكسبت ',' · +')+nf(50*n)+L(' نقطة',' points'):''));
+}
+/* ---------- AI assistant ---------- */
+function aiContext(){
+  const near=sorted().slice(0,5).map(h=>`- ${hn(h)} (${cn(h.city)}) ${km(h.d)}, half-day ${half(h)} EGP, full ${h.price} EGP, free rooms now ${freeNow(h)}, features: ${h.f.map(fl).join(', ')}`).join('\n');
+  const pl=PLACES.filter(p=>p.city===S.city).map(p=>({...p,d:hav(me(),p)})).sort((a,b)=>a.d-b.d).slice(0,6).map(p=>`- ${pn(p)} (${p.t==='r'?'restaurant':'sight'}) ${km(p.d)}`).join('\n');
+  const b=active();return `User city: ${cn(S.city)}\nNearest hotels:\n${near}\nNearby places:\n${pl}\nActive booking: ${b?hn(hotel(b.hid))+' room '+b.room+' status '+b.status:'none'}`;
+}
+function localAnswer(q){
+  const t=q.toLowerCase(),h=sorted();
+  const FK=[['pool',/سباحة|مسبح|pool/],['sea',/بحر|شاطئ|sea|beach/],['nile',/نيل|nile/],['pyr',/هرم|اهرام|أهرام|pyramid/],['brk',/فطار|فطور|breakfast/],['park',/موقف|جراج|parking/],['fam',/عائل|اطفال|أطفال|family|kids/],['air',/مطار|airport/],['wifi',/واي فاي|wifi|wi-fi|انترنت|internet/]];
+  const ft=FK.find(f=>f[1].test(t));
+  if(ft){const x=h.find(y=>y.f.includes(ft[0]));return x?L(`أقرب فندق فيه ${fl(ft[0])} هو ${hn(x)} في ${cn(x.city)} على بعد ${km(x.d)}، ونص اليوم بـ ${nf(half(x))} ج.م.`,`The nearest hotel with ${fl(ft[0])} is ${hn(x)} in ${cn(x.city)}, ${km(x.d)} away. Half-day ${nf(half(x))} EGP.`):L('مفيش فندق فيه الميزة دي.','No hotel has that feature.')}
+  if(/الغاء|إلغاء|cancel/.test(t))return L('الإلغاء قبل ٢٤ ساعة استرداد كامل، ومن ٦ لـ ٢٤ ساعة ٥٠٪، وأقل من ٦ ساعات بنعرض غرفتك فورًا ولو اتحجزت بترجع لك فلوسك كاملة.','Cancel 24h+ ahead for a full refund, 6–24h for 50%. Under 6h we re-list your room instantly and refund you fully if it is rebooked.');
+  if(/نقاط|points|مكاف/.test(t))return L('كل ١٠ جنيه بتكسبك نقطة، وكل صورة مربوطة بإقامتك بتديك ٥٠ نقطة. ٥٠٠ نقطة = خصم ٥٠ ج.م.','Every 10 EGP earns a point, and each photo linked to your stay gives 50. 500 points = 50 EGP off.');
+  if(/دفع|فيزا|انستا|instapay|pay/.test(t))return L('بنقبل محفظة إلكترونية وInstaPay وكارت ميزة، أو الدفع عند الوصول بعربون رمزي ٥٠ ج.م.','We accept e-wallets, InstaPay, Meeza cards, or pay on arrival with a 50 EGP deposit.');
+  if(/qr|كود|باركود|دخول/.test(t))return L('بعد التأكيد بيطلع لك كود QR في "رحلتي". الموظف يمسحه وتستلم غرفتك في ثواني.','After booking you get a QR in My trip. Staff scan it and you get your room in seconds.');
+  if(/sos|طوارئ|مساعدة|نجدة/.test(t))return L('زر SOS في "رحلتي" بيوصلك بدعم بشري فورًا. وأرقام الطوارئ: شرطة ١٢٢، إسعاف ١٢٣، شرطة السياحة ١٢٦.','The SOS button in My trip reaches a human at once. Emergency numbers: police 122, ambulance 123, tourist police 126.');
+  if(/مستند|بطاقة|جواز|ورق|document|passport/.test(t))return L('قبل الحجز بنعرض المستندات المطلوبة لكل نوع نزيل (مصري، أجنبي، عائلة) عشان متترفضش عند الاستقبال.','Before booking we show the documents each guest type needs (Egyptian, foreign, family) so you are not turned away at reception.');
+  if(/نص يوم|نصف|half/.test(t))return L('افتح أي فندق واختار "نص يوم"، حدد التاريخ وساعة الدخول، اختار غرفة متاحة وأكّد. الإقامة ١٢ ساعة بحوالي ٥٥٪ من سعر اليوم.','Open any hotel, choose Half-day, set the date and check-in hour, pick a free room and confirm. 12 hours for about 55% of the day rate.');
+  if(/مطعم|اكل|أكل|restaurant|eat|food/.test(t)){const p=PLACES.filter(p=>p.city===S.city&&p.t==='r').map(p=>({...p,d:hav(me(),p)})).sort((a,b)=>a.d-b.d)[0];return p?L(`أقرب مطعم ${pn(p)} على بعد ${km(p.d)}.`,`Nearest restaurant: ${pn(p)}, ${km(p.d)} away.`):''}
+  if(/سياح|زيارة|اماكن|أماكن|sight|visit|attraction/.test(t)){const ps=PLACES.filter(p=>p.city===S.city&&p.t==='a').map(p=>({...p,d:hav(me(),p)})).sort((a,b)=>a.d-b.d).slice(0,3);return ps.map(p=>`${pn(p)} (${km(p.d)})`).join(L('، ',', '))}
+  if(/سعر|اسعار|أسعار|price|cost|كام/.test(t)){const x=h[0];return L(`أقرب فندق ${hn(x)}: نص يوم ${nf(half(x))} ج.م ويوم كامل ${nf(x.price)} ج.م، والسعر شامل كل الضرايب.`,`Nearest hotel ${hn(x)}: half-day ${nf(half(x))} EGP, full day ${nf(x.price)} EGP, all taxes included.`)}
+  const x=h[0];return L(`أقرب فندق ليك ${hn(x)} على بعد ${km(x.d)}. تقدر تسألني عن حمام سباحة، إطلالة، نص يوم، الدفع، الإلغاء أو النقاط.`,`Your nearest hotel is ${hn(x)}, ${km(x.d)} away. Ask me about pools, views, half-day stays, payment, cancellation or points.`);
+}
+function openAI(){
+  mini(`<div class="sec-t"><h2>${L('مساعد أنخ','Ankh assistant')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div><div class="chat" id="chat" style="margin-block:10px" aria-live="polite"></div>
+  <div class="chips" style="margin-bottom:10px">${[L('أقرب فندق فيه حمام سباحة؟','Nearest hotel with a pool?'),L('إزاي أحجز نص يوم؟','How do I book a half-day?'),L('فين أقرب مطعم ليا؟','Nearest restaurant?'),L('اقترح لي أماكن سياحية','Suggest sights')].map(t=>`<button class="fchip" data-ai="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <form class="cform" id="chatForm"><input type="text" id="chatIn" placeholder="${L('اسأل أي حاجة','Ask anything')}" autocomplete="off"><button class="btn">${L('إرسال','Send')}</button></form>`);
+  const box=$('#chat');box.innerHTML=`<div class="msg b">${L('أهلًا، أنا مساعد أنخ. اسألني عن الفنادق والحجز وأماكن تزورها.','Hi, I am the Ankh assistant. Ask me about hotels, booking and places to visit.')}</div>`+S.chat.map(m=>`<div class="msg ${m.r==='user'?'u':'b'}">${esc(m.t)}</div>`).join('');
+  $('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatIn').value.trim();if(!v)return;$('#chatIn').value='';ask(v)};box.scrollTop=1e5;
+}
+async function ask(q){
+  const box=$('#chat');const u=document.createElement('div');u.className='msg u';u.textContent=q;box.appendChild(u);
+  const bd=document.createElement('div');bd.className='msg b';bd.textContent='…';box.appendChild(bd);box.scrollTop=box.scrollHeight;S.chat.push({r:'user',t:q});let out='';
+  try{const sample=await (window.claude&&window.claude.use?window.claude.use('sample'):null);if(!sample)throw new Error('none');
+    const hist=S.chat.slice(-7,-1).map(m=>(m.r==='user'?'User: ':'Assistant: ')+m.t).join('\n');
+    const prompt=`You are "Ankh assistant" inside ANKH STAY, an Egyptian hotel-booking prototype (all data is fictional). Features: half-day (12h) or full-day stays, all-in price, 10-minute room lock, QR check-in, indoor hotel map, feature search sorted by nearest, meeting reminders, camera translation, tour guides, SOS, points and guest memories. Reply in ${S.lang==='ar'?'Egyptian Arabic':'English'}, at most 3 sentences, use ONLY the data below and never invent hotels or prices.\n\n${aiContext()}\n\nChat so far:\n${hist}\n\nUser question: ${q}`;
+    const r=await sample(prompt,{modelTier:'quick',cache:false,onText:({text})=>{bd.textContent=text;box.scrollTop=box.scrollHeight}});out=(r&&r.text)||localAnswer(q);
+  }catch(e){out=localAnswer(q)}
+  bd.textContent=out;S.chat.push({r:'bot',t:out});box.scrollTop=box.scrollHeight;
+}
+async function doTranslate(blob){
+  const out=$('#trOut');out.textContent='…';
+  try{const sample=await window.claude.use('sample');if(!sample)throw 0;const lim=await sample.limits();if(!lim||!lim.images)throw 0;
+    const r=await sample('Read all text in this image and translate it into '+(S.lang==='ar'?'Arabic':'English')+'. Show the original line and the translation. Be brief.',{images:[blob],modelTier:'quick',cache:false,onText:({text})=>{out.textContent=text}});out.textContent=r.text}
+  catch(e){out.textContent=L('الترجمة الحية مش متاحة دلوقتي. مثال: "كشري ٣٥ ج.م" = "Koshary 35 EGP" · "فول وطعمية" = "Fava beans & falafel".','Live translation is unavailable right now. Example: "كشري ٣٥ ج.م" = "Koshary 35 EGP" · "فول وطعمية" = "Fava beans & falafel".')}
+}
+function sampleSign(cb){const c=document.createElement('canvas');c.width=520;c.height=260;const g=c.getContext('2d');g.fillStyle='#fff7e0';g.fillRect(0,0,520,260);g.fillStyle='#5a2a10';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText('قائمة الطعام',260,50);g.font='28px sans-serif';g.fillText('كشري ٣٥ ج.م',260,110);g.fillText('فول وطعمية ٢٠ ج.م',260,160);g.fillText('شاي بالنعناع ١٠ ج.م',260,210);c.toBlob(cb,'image/png')}
+
+/* ---------- misc sheets ---------- */
+function openNotes(){mini(`<div class="sec-t"><h2>${L('التنبيهات','Notifications')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div>
+  <div>${S.notes.length?S.notes.map(n=>`<div class="nt ${n.read?'read':''}"><span class="dot"></span><div><h4>${esc(n.ti)}</h4><p>${esc(n.bo)}</p><time>${n.at.toLocaleTimeString(S.lang==='ar'?'ar-EG':'en-US',{hour:'numeric',minute:'2-digit'})}</time></div></div>`).join(''):`<p class="note">${L('مفيش تنبيهات لسه.','No notifications yet.')}</p>`}</div>`);
+  S.notes.forEach(n=>n.read=true);updBell()}
+function openQR(){mini(`<div class="ok"><h2>${L('كود دخول ANKH STAY','ANKH STAY entry code')}</h2><div class="qrbox" id="appQr"></div><div class="note">${L('اعمل سكان للكود بكاميرا الموبايل يفتح لك السيستم.','Scan with your phone camera to open the system.')}</div><button class="btn ghost" data-mclose>${L('إغلاق','Close')}</button></div>`);new QRCode($('#appQr'),{text:APP_URL,width:200,height:200,colorDark:'#0b0c10',colorLight:'#ffffff'})}
+function openCities(){mini(`<div class="sec-t"><h2>${L('موقعك الحالي (محاكاة)','Your location (simulated)')}</h2><button class="btn ghost sm" data-mclose>${L('إغلاق','Close')}</button></div><div class="chips" style="margin-top:12px">${Object.keys(CITY).map(k=>`<button class="fchip" data-city="${k}" aria-pressed="${k===S.city}">${cn(k)}</button>`).join('')}</div>`)}
+
+/* ---------- language & boot ---------- */
+function setLang(l){S.lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';$('#langBtn').textContent=l==='ar'?'EN':'ع';
+  $('#gateH').textContent=L('أهلًا بيك','Welcome');$('#gateP').textContent=L('عشان نعرض لك الفنادق اللي حواليك محتاجين نعرف مكانك. مفيش تسجيل دخول دلوقتي.','To show hotels around you we need your location. No sign-in needed yet.');
+  $('#gateAllow').textContent=L('السماح بتحديد موقعي','Allow my location');$('#gateNote').textContent=L('نسخة تجريبية: الموقع بيتحاكى حسب المدينة اللي تختارها.','Prototype: location is simulated from the city you pick.');
+  const cur=$('#gateCity').value||S.city;$('#gateCity').innerHTML=Object.keys(CITY).map(k=>`<option value="${k}">${cn(k)}</option>`).join('');$('#gateCity').value=cur;
+  $$('#gateLang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));$('#aiFab').setAttribute('aria-label',L('المساعد','Assistant'));
+  drawTabs();if($('#gate').hidden){renderTab(S.tab);if(S.map)S.map.labelsText()}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-open]');if(!t)return;
+  if(t.dataset.open){closeMini();return openHotel(t.dataset.open)}
+  if(t.dataset.lang)return setLang(t.dataset.lang);
+  if(t.dataset.t)return go(t.dataset.t);
+  if(t.dataset.act)return ACT[t.dataset.act]();
+  if(t.id==='langBtn')return setLang(S.lang==='ar'?'en':'ar');
+  if(t.id==='hsClose'||t.id==='hsClose2')return closeHotel();
+  if(t.hasAttribute('data-mclose')){closeMini();return}
+  if(t.id==='qrBtn')return openQR();if(t.id==='bellBtn')return openNotes();if(t.id==='aiFab')return openAI();
+  if(t.id==='goTrip'){closeHotel();go('trip');return}
+  if(t.dataset.city){S.city=t.dataset.city;closeMini();if(S.map){S.map.setMe();S.map.flyCity(CL[S.city]||S.city)}renderTab(S.tab);toast(L('الموقع الحالي: ','Current location: ')+cn(S.city));return}
+  if(t.dataset.f){const f=t.dataset.f;S.feat.has(f)?S.feat.delete(f):S.feat.add(f);return renderSearch()}
+  if(t.dataset.b){S.base=t.dataset.b;return renderNear()}
+  if(t.dataset.nt){S.nearType=t.dataset.nt;return renderNear()}
+  if(t.dataset.ai)return ask(t.dataset.ai);
+  if(t.dataset.fl){S.floor=+t.dataset.fl;return openIndoor()}
+  if(t.dataset.like){LIKES[t.dataset.like]=!LIKES[t.dataset.like];savePhotos();return renderGal()}
+  if(t.dataset.del){S.photos=S.photos.filter(p=>p.id!==t.dataset.del);delete LIKES[t.dataset.del];savePhotos();return renderGal()}
+  if(t.id==='upBtn'||t.hasAttribute('data-up'))return openUpload();
+  if(t.id==='upSave')return saveUploads();
+  if(t.dataset.g){S.guest=t.dataset.g;return renderHsBody()}
+  if(t.dataset.ty){S.bk.type=t.dataset.ty;S.bk.room=null;rebuildHotel();return renderHsBody()}
+  if(t.dataset.st){S.bk.start=+t.dataset.st;S.bk.room=null;rebuildHotel();return renderHsBody()}
+  if(t.dataset.r){const[f,c]=t.dataset.r.split('-').map(Number);S.bk.room={f,c};return renderHsBody()}
+  if(t.id==='goLock'){if(!S.user){S.bk.step='login';return renderHsBody()}return startLock()}
+  if(t.id==='lgBack'){S.bk.step='pick';return renderHsBody()}
+  if(t.id==='lgGo'){const n=$('#lgName').value.trim(),d=$('#lgDob').value;if(!n||!d){toast(L('اكتب الاسم وتاريخ الميلاد','Enter your name and birth date'));return}S.user={name:n,dob:d};return startLock()}
+  if(t.id==='lockCancel'){S.lock=null;clearInterval(S.lockT);S.bk.step='pick';S.bk.room=null;rebuildHotel();return renderHsBody()}
+  if(t.id==='payGo')return confirmBooking();
+  if(t.id==='rideBtn')return openRide();
+  if(t.dataset.ride){closeMini();addNote(L('تم إرسال طلب المشوار','Ride requested'),t.dataset.ride+L(' في الطريق للوجهة الدقيقة.',' is heading to the exact destination.'));return}
+  if(t.dataset.req){const r={t:t.dataset.req,s:L('اتبعت للفندق','Sent to hotel')};S.reqs.unshift(r);closeMini();toast(L('الطلب وصل لشاشة الفندق','Request reached the hotel screen'));setTimeout(()=>{r.s=L('الفندق استلم الطلب ✓','Hotel accepted ✓');if(S.tab==='trip')renderTrip()},1800);renderTrip();return}
+  if(t.id==='mtGo'||t.id==='mtDemo'){const ti=$('#mtT').value.trim()||L('ميعاد','Meeting'),mins=t.id==='mtDemo'?5/60:Math.max(1,+$('#mtM').value||60);const at=new Date(Date.now()+mins*60000);S.meets.push({t:ti,at});
+    const lead=t.id==='mtDemo'?0:Math.min(10,mins/2),delay=Math.max(1000,(mins-lead)*60000);setTimeout(()=>addNote(L('ميعادك قرب','Your meeting is near'),ti+L(' — جهّز نفسك.',' — get ready.')),delay);closeMini();toast(L('اتضاف وهنفكرك','Added, we will remind you'));renderTrip();return}
+  if(t.id==='trGo'){const f=$('#trFile').files[0];if(!f){toast(L('اختار صورة الأول','Choose a photo first'));return}return doTranslate(f)}
+  if(t.id==='trDemo')return sampleSign(b=>doTranslate(b));
+  if(t.dataset.guide){S.guide=+t.dataset.guide;const g=S.gl[S.guide];closeMini();addNote(L('تم حجز المرشد','Guide booked'),L(g[0],g[1])+L(' هيتواصل معاك قبل الجولة.',' will contact you before the tour.'));return}
+  if(t.id==='redeem'){if(S.points>=500){S.points-=500;S.credit+=50;toast(L('اتضاف خصم ٥٠ ج.م لحجزك الجاي','50 EGP credit added to your next booking'));ACT.wallet()}return}
+  if(t.id==='sosGo'){$('#sosOut').innerHTML=`<div class="card" style="border-color:var(--good)"><b>${L('تم توصيلك بمشرف دعم','Connected to a support agent')}</b><div class="note">${L('جاري التدخل. ابق على الخط، ومعاك اسم الفندق ورقم غرفتك.','Stepping in now. Stay on the line; your hotel and room number are shared.')}</div></div>`;return}
+  if(t.id==='cancelGo'){const b=active();b.status='out';closeMini();if(S.map){S.map.rebuildBuildings();S.map.refreshFree()}addNote(L('تم الإلغاء','Cancelled'),L('اتعرضت غرفتك فورًا للمستخدمين القريبين.','Your room was instantly re-listed to nearby users.'));setTimeout(()=>addNote(L('اتحجزت غرفتك','Your room was rebooked'),L('تم رد المبلغ كامل ١٠٠٪.','You received a full 100% refund.')),6000);renderTrip();return}
+});
+document.addEventListener('change',e=>{if(e.target.id==='hsDate'){S.bk.date=e.target.value||todayStr();S.bk.room=null;rebuildHotel();renderHsBody()}
+  if(e.target.name==='pay'){S.bk.pay=e.target.value;renderHsBody()}});
+$('#gateAllow').onclick=()=>{S.city=$('#gateCity').value;$('#gateAct').hidden=true;$('#gateWait').hidden=false;$('#gateWaitTxt').textContent=L('بنحدد موقعك…','Locating you…');
+  setTimeout(()=>{$('#gate').hidden=true;buildMapUI();S.tab='map';go('map');toast(L('أهلًا بيك في ','Welcome to ')+cn(S.city))},1200)};
+setLang('ar');
+</script>
+
+</body></html>
